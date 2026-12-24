@@ -11,9 +11,9 @@ An open benchmark of **21 retrieval methods** on **3,866 pages** of long, real-w
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/code-MIT-0f2138"></a>
   <a href="pyproject.toml"><img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-1d5fd0"></a>
 
-**[Explore the interactive results](https://umitaltinozzz.github.io/docbenchtr/)** &nbsp;|&nbsp; [Türkçe README](README.tr.md) &nbsp;|&nbsp; [RAG guide, 28 topics](https://umitaltinozzz.github.io/docbenchtr/rehber.html) &nbsp;|&nbsp; [Methodology](docs/methodology.md)
+**[Explore the interactive results](https://umitaltinozzz.github.io/docbenchtr/en/)** &nbsp;|&nbsp; [Türkçe README](README.tr.md) &nbsp;|&nbsp; [RAG guide, 28 topics](https://umitaltinozzz.github.io/docbenchtr/rehber.html) &nbsp;|&nbsp; [Methodology](docs/methodology.md)
 
-<a href="https://umitaltinozzz.github.io/docbenchtr/"><img src="docs/assets/search.gif" alt="A question is typed and five pages are picked out of 3,866; the one holding the evidence is highlighted" width="880"></a>
+<a href="https://umitaltinozzz.github.io/docbenchtr/"><img src="docs/assets/search.gif" alt="3,866 pages line up into 20 documents, five are picked out and the evidence on one of them is highlighted" width="880"></a>
 
 </div>
 
@@ -85,6 +85,9 @@ Every method has its own page with an animated diagram, its score by question ty
 | Main metric | Recall@5 over groups of evidence pages |
 | Statistics | Document-level bootstrap intervals, exact paired tests, Holm correction |
 | Answer model | Qwen3.5 9B for every method, judged by Granite 3.3 8B |
+| Scale | 14,175 end-to-end tests, 229 million tokens, more than 46 hours on A100 GPUs |
+| Labelling and judging | 1,500 independent annotations (two models, 750 questions each), 15,596 answers scored by the judge model |
+| Human checks | 100 questions and 100 answers reviewed by a person |
 
 Test questions and answer labels are not published, so the test set stays usable. Source documents are listed with links and SHA-256 hashes in [`sources.json`](data/v1/sources.json).
 

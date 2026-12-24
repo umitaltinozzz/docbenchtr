@@ -13,7 +13,7 @@ Uzun ve gerçek Türkçe PDF'lerde, **3.866 sayfa** üzerinde **21 arama yöntem
 
 **[Etkileşimli sonuçları aç](https://umitaltinozzz.github.io/docbenchtr/)** &nbsp;|&nbsp; [English README](README.md) &nbsp;|&nbsp; [RAG rehberi, 28 konu](https://umitaltinozzz.github.io/docbenchtr/rehber.html) &nbsp;|&nbsp; [Nasıl ölçtük](https://umitaltinozzz.github.io/docbenchtr/nasil-olctuk.html)
 
-<a href="https://umitaltinozzz.github.io/docbenchtr/"><img src="docs/assets/search.gif" alt="Bir soru yazılıyor, 3.866 sayfadan beşi seçiliyor ve kanıtın olduğu sayfa işaretleniyor" width="880"></a>
+<a href="https://umitaltinozzz.github.io/docbenchtr/"><img src="docs/assets/search.gif" alt="3.866 sayfa 20 belgeye diziliyor, beşi seçiliyor ve birindeki kanıt işaretleniyor" width="880"></a>
 
 </div>
 
@@ -76,6 +76,9 @@ Her yöntemin hareketli şeması, soru türüne ve alana göre sonucu ve özgün
 | Ana ölçü | Kanıt sayfası grupları üzerinden Recall@5 |
 | İstatistik | Belge düzeyinde güven aralığı, eşleştirilmiş kesin test, Holm düzeltmesi |
 | Cevap modeli | Bütün yöntemlerde Qwen3.5 9B, hakem Granite 3.3 8B |
+| Ölçek | 14.175 uçtan uca test, 229 milyon token, 46 saatten fazla A100 |
+| Anotasyon ve hakem | 1.500 bağımsız anotasyon (iki model, 750'şer soru), hakem modelin puanladığı 15.596 cevap |
+| İnsan kontrolü | Bir insanın incelediği 100 soru ve 100 cevap |
 
 Test soruları ve cevap etiketleri yayınlanmıyor. Belgelerin bağlantıları ve SHA-256 özetleri [`sources.json`](data/v1/sources.json) dosyasında.
 
