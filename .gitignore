@@ -16,6 +16,8 @@ models/
 # Generated website (built by site/yap.py)
 /site/*.html
 /site/yontem/
+/site/en/
+/site/llms.txt
 /site/rehber/
 /site/indir/
 /site/sitemap.xml

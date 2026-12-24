@@ -51,17 +51,31 @@ AD = {"H03_ALT_MEVZUAT": "Türk Borçlar Kanunu", "H04_ALT_TBMM_ARCHIVE": "1961 
 RAF = "".join(f'<i style="height:{max(4, x["pdf_page_count"] / 5.2):.0f}px" data-b="{e(AD.get(x["code"], x["title"]))}" data-n="{x["pdf_page_count"]}"></i>' for a in SIRA["alan"] for x in sorted((y for y in KY if y["field"] == a), key=lambda y: -y["pdf_page_count"]))
 GIT = "https://github.com/umitaltinozzz/docbenchtr"
 GITL = '<svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.55-.17.55-.38 0-.19-.01-.82-.01-1.490-2.010.37-2.530-.49-2.690-.94-.09-.23-.48-.94-.82-1.130-.28-.15-.68-.52-.01-.53.63-.01 1.080.58 1.230.82.72 1.210 1.870.87 2.330.66.07-.52.28-.87.51-1.070-1.780-.2-3.640-.89-3.640-3.950 0-.87.31-1.590.82-2.150-.08-.2-.36-1.020.08-2.120 0 0 .67-.21 2.200.82.64-.18 1.320-.27 2-.27s1.360.09 2 .27c1.530-1.040 2.200-.82 2.200-.82.44 1.100.16 1.920.08 2.120.51.56.82 1.270.82 2.150 0 3.070-1.870 3.750-3.650 3.950.29.25.54.73.54 1.480 0 1.070-.01 1.930-.01 2.200 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg>'
-def sayfa(yol, ad, baslik, ozet, govde, kod="", ek=""):
-    k = "../" if "/" in yol else ""
-    akt = {"yontem": "yontemler", "rehber": "rehber"}.get(yol.split("/")[0], yol)
-    menu = "".join(f'<a href="{k}{u}.html"{" aria-current=page" if u == akt else ""}>{t}</a>' for u, t in MENU)
-    t = f'''<!doctype html><html lang="tr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(baslik)}</title><meta name="description" content="{e(ozet)}"><link rel="canonical" href="https://umitaltinozzz.github.io/docbenchtr/{"" if yol == "index" else yol + ".html"}"><meta property="og:type" content="website"><meta property="og:site_name" content="DocBenchTR"><meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(ozet)}"><meta property="og:url" content="https://umitaltinozzz.github.io/docbenchtr/{"" if yol == "index" else yol + ".html"}"><meta property="og:image" content="https://umitaltinozzz.github.io/docbenchtr/varlik/kapak.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{k}varlik/simge.svg"><link rel="stylesheet" href="{k}varlik/stil.css"><script>try{{document.documentElement.dataset.theme=localStorage.getItem('tema')||'light'}}catch{{}}</script></head>
-<body data-sayfa="{kod}" data-kok="{k}"{ek}><a class="atla" href="#icerik">İçeriğe geç</a><header class="tepe"><div class="sar"><a class="logo" href="{k}index.html">{LOGO}DocBenchTR</a><nav class="menu" aria-label="Ana menü">{menu}</nav><a class="ikd" href="{GIT}" aria-label="GitHub deposu" title="GitHub deposu">{GITL}</a><button class="ikd" id="tema" aria-label="Koyu temaya geç">{AYGUN}</button><button class="ikd" id="ac" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
-<main id="icerik">{govde}</main>
-<footer class="alt"><div class="sar"><div class="katki"><h2>Kodu açık. İncele, dene, geliştir.</h2><div class="ey"><a class="btn" href="{GIT}">{GITL}GitHub’da aç</a><a class="btn iki" href="{GIT}/issues/new">Hata veya öneri bildir</a></div></div>
+URL = "https://umitaltinozzz.github.io/docbenchtr/"
+SAYAC = '<script data-goatcounter="https://docbenchtr.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>'
+def alt_tr(k):
+    return f"""<footer class="alt"><div class="sar"><div class="katki"><h2>Kodu açık. İncele, dene, geliştir.</h2><div class="ey"><a class="btn" href="{GIT}">{GITL}GitHub’da aç</a><a class="btn iki" href="{GIT}/issues/new">Hata veya öneri bildir</a></div></div>
 <div class="sut4"><div><a class="logo" href="{k}index.html">{LOGO}DocBenchTR</a><p>Uzun Türkçe belgelerde 21 RAG yönteminin açık karşılaştırması.</p></div><nav aria-label="Sonuçlar"><h3>Sonuçlar</h3><a href="{k}siralama.html">Sıralama</a><a href="{k}karsilastir.html">Karşılaştır</a><a href="{k}teknikler.html">Teknikler</a><a href="{k}maliyet.html">Maliyet</a></nav><nav aria-label="Öğren"><h3>Öğren</h3><a href="{k}yontemler.html">Yöntemler</a><a href="{k}rehber.html">RAG rehberi</a><a href="{k}nasil-olctuk.html">Nasıl ölçtük</a><a href="{k}nasil-olctuk.html#sinirlar">Sınırlar</a></nav><nav aria-label="Açık kaynak"><h3>Açık kaynak</h3><a href="{GIT}">Kaynak kod</a><a href="{GIT}/tree/main/results/v1">Sonuç tabloları</a><a href="{k}veri-seti.html#indir">CSV indir</a><a href="{GIT}/blob/main/LICENSE">MIT lisansı</a></nav></div></div>
-<div class="raf" aria-hidden="true"><div class="sar">{RAF}</div></div><div class="son-s"><div class="sar"><span>Hazırlayan: Ümit Altınöz</span><span>Ziyaretler çerez kullanmadan sayılır.</span></div></div></footer><div id="ipucu" role="status"></div>
-<script src="{k}varlik/veri.js"></script><script src="{k}varlik/ikon.js"></script><script src="{k}varlik/akis.js"></script>{f'<script src="{k}varlik/sahne.js"></script>' if kod == "ana" else ""}<script src="{k}varlik/app.js"></script><script data-goatcounter="https://docbenchtr.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script></body></html>'''
+<div class="raf" aria-hidden="true"><div class="sar">{RAF}</div></div><div class="son-s"><div class="sar"><span>Ziyaretler çerez kullanmadan sayılır.</span></div></div></footer>"""
+def alt_en(k):
+    return f"""<footer class="alt"><div class="sar"><div class="katki"><h2>Open source. Read it, run it, improve it.</h2><div class="ey"><a class="btn" href="{GIT}">{GITL}View on GitHub</a><a class="btn iki" href="{GIT}/issues/new">Report an issue</a></div></div>
+<div class="sut4"><div><a class="logo" href="index.html">{LOGO}DocBenchTR</a><p>An open comparison of 21 RAG methods on long Turkish documents.</p></div><nav aria-label="This page"><h3>This page</h3><a href="#ranking">Ranking</a><a href="#findings">Findings</a><a href="#method">How we measured</a><a href="#faq">Questions</a></nav><nav aria-label="In Turkish"><h3>In Turkish</h3><a hreflang="tr" href="{k}yontemler.html">All methods</a><a hreflang="tr" href="{k}karsilastir.html">Compare two</a><a hreflang="tr" href="{k}teknikler.html">Techniques</a><a hreflang="tr" href="{k}rehber.html">RAG guide</a></nav><nav aria-label="Open source"><h3>Open source</h3><a href="{GIT}">Source code</a><a href="{GIT}/tree/main/results/v1">Result tables</a><a href="{GIT}/blob/main/docs/methodology.md">Methodology</a><a href="{GIT}/blob/main/LICENSE">MIT license</a></nav></div></div>
+<div class="raf" aria-hidden="true"><div class="sar">{RAF}</div></div><div class="son-s"><div class="sar"><span>Visits are counted without cookies.</span></div></div></footer>"""
+def sayfa(yol, ad, baslik, ozet, govde, kod="", ek="", dil="tr", ld=""):
+    k = "../" if "/" in yol else ""
+    en = dil == "en"
+    m = lambda tr, e_: e_ if en else tr
+    akt = {"yontem": "yontemler", "rehber": "rehber"}.get(yol.split("/")[0], yol)
+    menu = '<a href="#ranking">Ranking</a><a href="#findings">Findings</a><a href="#compare">Vector vs vectorless</a><a href="#method">How we measured</a><a href="#faq">Questions</a>' if en else "".join(f'<a href="{k}{u}.html"{" aria-current=page" if u == akt else ""}>{t}</a>' for u, t in MENU)
+    tam = URL + {"index": "", "en/index": "en/"}.get(yol, yol + ".html")
+    cift = f'<link rel="alternate" hreflang="tr" href="{URL}"><link rel="alternate" hreflang="en" href="{URL}en/"><link rel="alternate" hreflang="x-default" href="{URL}en/">' if kod == "ana" else ""
+    ld = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
+    dilb = f'<a class="ikd dil" href="{m(k + "en/index.html", "../index.html")}" hreflang="{m("en", "tr")}" lang="{m("en", "tr")}" title="{m("English", "Türkçe")}" aria-label="{m("English", "Türkçe")}">{m("EN", "TR")}</a>'
+    t = f"""<!doctype html><html lang="{dil}" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(baslik)}</title><meta name="description" content="{e(ozet)}"><link rel="canonical" href="{tam}">{cift}<meta property="og:type" content="website"><meta property="og:site_name" content="DocBenchTR"><meta property="og:locale" content="{m("tr_TR", "en_US")}"><meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(ozet)}"><meta property="og:url" content="{tam}"><meta property="og:image" content="{URL}varlik/kapak.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{k}varlik/simge.svg"><link rel="stylesheet" href="{k}varlik/stil.css">{ld}<script>try{{document.documentElement.dataset.theme=localStorage.getItem('tema')||'light'}}catch{{}}</script></head>
+<body data-sayfa="{kod}" data-kok="{k}"{ek}><a class="atla" href="#icerik">{m("İçeriğe geç", "Skip to content")}</a><header class="tepe"><div class="sar"><a class="logo" href="{m(k, "")}index.html">{LOGO}DocBenchTR</a><nav class="menu" aria-label="{m("Ana menü", "Main menu")}">{menu}</nav>{dilb}<a class="ikd" href="{GIT}" aria-label="{m("GitHub deposu", "GitHub repository")}" title="{m("GitHub deposu", "GitHub repository")}">{GITL}</a><button class="ikd" id="tema" aria-label="{m("Koyu temaya geç", "Switch to dark theme")}">{AYGUN}</button><button class="ikd" id="ac" aria-expanded="false" aria-label="{m("Menü", "Menu")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<main id="icerik">{govde}</main>
+{alt_en(k) if en else alt_tr(k)}<div id="ipucu" role="status"></div>
+<script src="{k}varlik/veri.js"></script><script src="{k}varlik/ikon.js"></script><script src="{k}varlik/akis.js"></script>{f'<script src="{k}varlik/sahne.js"></script>' if kod == "ana" else ""}<script src="{k}varlik/app.js"></script>{SAYAC}</body></html>"""
     (B / f"{yol}.html").parent.mkdir(exist_ok=True)
     (B / f"{yol}.html").write_text(t, "utf8")
     return yol
@@ -76,17 +90,87 @@ tk = {t["v"]: t for t in T}
 tv = G["tur"]["table_visual"]
 
 # ---------- ana sayfa ----------
-sayfa("index", "", "DocBenchTR: Türkçe belgelerde RAG karşılaştırması", "21 RAG yöntemi, 20 Türkçe belge, 675 test sorusu.", f'''
-<section class="giris" id="giris" data-bel="{",".join(str(x["pdf_page_count"]) for x in KY)}"><canvas aria-hidden="true"></canvas><div class="sar"><div class="soz"><h1>3.866 sayfada doğru sayfayı kim buluyor?</h1><p>21 RAG yöntemini aynı 20 Türkçe belge ve aynı 675 test sorusuyla karşılaştırdık.</p><div class="ey"><a class="btn" href="siralama.html">Sıralamayı gör</a><a class="btn iki" href="yontemler.html">Yöntemleri incele</a></div></div>
-<div class="arama"><div class="soru"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span id="yazi"></span><i></i><b id="durum"></b></div><div class="ornek"><button data-soru>Başvuru süresi kaç gündür?</button><button data-soru>İtiraz hangi kuruma yapılır?</button><button data-soru>Tablodaki üst sınır nedir?</button></div><p>Her kart bir sayfa, her sıra bir belge. Arama temsilîdir.</p></div></div></section>''' +
-bol(bb("Genel sıralama", "Kanıtın ilk 5 sayfada bulunma oranı, %. 642 cevaplanabilir soru.", '<a href="siralama.html">Ayrıntılı sıralama</a>', "<b>Koyu mavi:</b> Birinciden farkı istatistiksel olarak kesin olmayan yöntemler. Bir çubuğa basarsan yöntemin sayfası açılır.") + '<div class="kay"><div class="cubuk" id="cubuk"></div></div>', 1) +
-bol(bb("Ne öğrendik?") + '<div class="bulgu">' +
-f'<div><h3>Basit birleşim, karmaşık yöntemleri geçti</h3><p>Kelime ve anlam aramasını birleştiren Hybrid; ağaç, graf ve ajan yöntemlerinin hepsinden çok kanıt buldu.</p>{kiyas([("Hybrid", SS["5"]["r"]), ("RAPTOR", SS["10"]["r"]), ("PageIndex ağaç", SS["P11"]["r"]), ("Hybrid ajan", SS["17"]["r"]), ("LightRAG", SS["14"]["r"])])}<a href="siralama.html">Sıralamaya git</a></div>'
-f'<div><h3>En büyük kazancı cross-encoder getirdi</h3><p>Hybrid sonuçlarını küçük ve özel bir modelle yeniden sıralamak işe yaradı. Aynı işi büyük dil modeline yaptırmak sonucu düşürdü.</p>{kiyas([("Cross-encoder ile", tk["cross_encoder_rerank"]["puan"]), ("Hybrid", SS["5"]["r"]), ("LLM ile", tk["llm_rerank"]["puan"])])}<a href="teknikler.html">Teknikleri karşılaştır</a></div>'
-f'<div><h3>Türkçe kök bulma işe yaramış görünüyor</h3><p>“Kitapların” ile “kitap” aynı sayılınca BM25 daha çok sayfa buldu. Bu ikili için ayrı istatistik testi yapmadık.</p>{kiyas([("BM25 + kök", SS["2"]["r"]), ("BM25", SS["1"]["r"])])}<a href="yontem/2.html">Yöntemi incele</a></div>'
-f'<div><h3>Tablo ve görselde Gemini öne çıktı</h3><p>Genel sıralamada onuncu olan Gemini Embedding 2, tablo ve görsel sorularında en yüksek değeri aldı. Bu grupta yalnız {tv["5"][2]} soru var.</p>{kiyas([("Gemini Embedding 2", tv["21"][0]), ("Hybrid", tv["5"][0]), ("ColQwen2", tv["19"][0])])}<a href="yontem/21.html">Yöntemi incele</a></div></div>') +
-bol(bb("Vektörlü ve vektörsüz arama", "Biri metni parçalayıp benzerini arar, diğeri belgenin bölümleri arasında ilerler.", '<a href="karsilastir.html">İstediğin iki yöntemi karşılaştır</a>') +
-f'''<div class="vs"><div class="yol"><h3>Hybrid</h3><p>Kelime ve anlam araması</p><div id="vek"></div></div><table class="orta"><thead><tr><th style="text-align:center">Hybrid</th><th></th><th style="text-align:center">PageIndex</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{o}</td><td>{b}</td></tr>" for a, o, b in [(yz(SS["5"]["r"]), "sayfa bulma, %", yz(SS["P11"]["r"])), (yz(SS["5"]["y"]), "cevap puanı, %", yz(SS["P11"]["y"])), (bn(SS["5"]["tok"]), "soru başına token", bn(SS["P11"]["tok"])), ("0", "indekslenemeyen belge", "2")])}</tbody></table><div class="yol"><h3>PageIndex ağaç</h3><p>Bölüm ağacında ilerleme</p><div id="siz"></div></div></div>''', 1), "ana")
+import csv
+TOK = sum(int(x) for r in csv.DictReader((KOK / "results/v1/tables/maliyet.csv").open(encoding="utf-8-sig"), delimiter=";") for x in (r["girdi"], r["cikti"]) if x.isdigit())
+TEST = len(S) * 675
+SAAT = 46  # Colab A100 oturum kaydı 36,06 saat (hours.json) + Modal A100 10 saat (Ümit'in beyanı)
+HAKEM = sum(int(r["token_kayit"]) for r in csv.DictReader((KOK / "results/v1/tables/maliyet.csv").open(encoding="utf-8-sig"), delimiter=";") if r["asama"] == "Hakem")  # hakem modelin gerçekten puanladığı cevap
+ETIKET = 750 * 2  # iki bağımsız model, docs/methodology.md
+assert TEST == 14175 and TOK // 10**6 == 229 and HAKEM == 15596
+def ana(en):
+    m = lambda tr, e_: e_ if en else tr
+    z = (lambda x: f"{x*100:.1f}".replace("-", "−")) if en else yz
+    b_ = (lambda x: f"{x:,}") if en else bn
+    g = lambda y: ("../" if en else "") + y
+    ky = lambda L: '<div class="kiyas">' + "".join(f'<div><span>{a}</span><i{" class=b" if i == 0 else ""} style="width:{v*100:.1f}%"></i><b>{z(v)}</b></div>' for i, (a, v) in enumerate(L)) + "</div>"
+    AI = list(SIRA["alan"])
+    c = SS["5"]
+    ce, llm = tk["cross_encoder_rerank"]["puan"], tk["llm_rerank"]["puan"]
+    SSS = [
+        (m("Türkçe belgeler için hangi RAG yöntemi daha iyi çıktı?", "Which RAG method worked best on Turkish documents?"),
+         m(f"BM25 ile vektör aramasını RRF ile birleştiren Hybrid. Kanıtın %{z(c['r'])} kadarını ilk 5 sayfada buldu. Multi-hop ve Multi-query ile farkı istatistiksel olarak kesin değil.",
+           f"Hybrid search, which merges BM25 and dense retrieval with RRF. It found {z(c['r'])}% of the evidence in the top 5 pages. Its lead over multi-hop and multi-query is not statistically certain.")),
+        (m("Vektörsüz RAG (PageIndex) daha mı iyi?", "Is vectorless RAG (PageIndex) better?"),
+         m(f"Bu ölçümde hayır. PageIndex ağacı kanıtın %{z(SS['P11']['r'])} kadarını buldu ve soru başına {b_(SS['P11']['tok'])} token okudu. Hybrid {b_(c['tok'])} token okudu. İki belgenin ağacı kurulamadı.",
+           f"Not in this benchmark. PageIndex tree search found {z(SS['P11']['r'])}% of the evidence and read {b_(SS['P11']['tok'])} tokens per question, against {b_(c['tok'])} for hybrid. It could not index two of the documents.")),
+        (m("Reranker eklemeye değer mi?", "Is a reranker worth adding?"),
+         m(f"Cross-encoder (bge-reranker-v2-m3) sayfa bulmayı %{z(c['r'])} değerinden %{z(ce)} değerine çıkardı. Aynı işi büyük dil modeline yaptırmak %{z(llm)} değerine düşürdü.",
+           f"A cross-encoder (bge-reranker-v2-m3) raised recall@5 from {z(c['r'])}% to {z(ce)}%. Asking an LLM to do the reranking lowered it to {z(llm)}%.")),
+        (m("Sonuçlara ne kadar güvenebilirim?", "How far can I trust the results?"),
+         m("Bütün yöntemler aynı 675 soruyu aldı. Farklar için belge bazlı güven aralığı ve Holm düzeltmesi var. Sonuçlar bu 20 belge ve bu modeller için geçerli; RAPTOR, GraphRAG ve LightRAG özgün yazılım değil, kendi uyarlamamız.",
+           "Every method got the same 675 questions. Differences come with document-level confidence intervals and Holm correction. Results hold for these 20 documents and models. RAPTOR, GraphRAG and LightRAG are our own adaptations, not the original packages.")),
+        (m("Veri setini indirebilir miyim?", "Can I download the dataset?"),
+         m("Kod ve toplu sonuç tabloları açık. Sorular ve PDF’ler, lisans ve paylaşım izinleri netleşmediği için henüz yayımlanmadı.", "The code and aggregate result tables are open. The questions and PDFs are not published yet, because licensing is not settled."))]
+    baslik = m("DocBenchTR: Türkçe belgelerde RAG karşılaştırması", "DocBenchTR: a RAG benchmark on long Turkish documents")
+    ozet = m("21 RAG yöntemi, 20 uzun Türkçe belge, 675 test sorusu. BM25, hybrid arama, reranking, RAPTOR, GraphRAG ve PageIndex aynı koşulda.", "21 RAG methods, 20 long Turkish documents, 675 test questions. BM25, hybrid search, reranking, RAPTOR, GraphRAG and PageIndex under the same conditions.")
+    tam = URL + m("", "en/")
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Dataset", "name": m("DocBenchTR sonuç tabloları", "DocBenchTR result tables"), "description": ozet, "url": tam, "inLanguage": m("tr", "en"), "isAccessibleForFree": True, "license": GIT + "/blob/main/LICENSE", "creator": {"@type": "Person", "name": "Ümit Altınöz"}, "keywords": ["RAG", "Turkish NLP", "retrieval benchmark", "hybrid search", "BM25", "reranking", "PageIndex", "GraphRAG", "RAPTOR"], "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{URL}indir/{n}.csv"} for n in ("ana", "erisim", "teknik", "alan", "tur")]},
+        {"@type": "SoftwareSourceCode", "name": "DocBenchTR", "codeRepository": GIT, "programmingLanguage": "Python", "license": "https://opensource.org/license/mit", "author": {"@type": "Person", "name": "Ümit Altınöz"}},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SSS]}]}
+    ilk_ = f"""
+<section class="giris" id="giris" data-bel="{",".join(str(x["pdf_page_count"]) for x in KY)}" data-alan="{",".join(str(AI.index(x["field"])) for x in KY)}"><canvas aria-hidden="true"></canvas><div class="sar"><div class="soz"><h1>{m("3.866 sayfada doğru sayfayı kim buluyor?", "3,866 pages. Which method finds the right one?")}</h1><p>{m("21 RAG yöntemini aynı 20 Türkçe belge ve aynı 675 test sorusuyla karşılaştırdık.", "We compared 21 RAG methods on the same 20 Turkish documents and the same 675 test questions.")}</p><div class="ey"><a class="btn" href="{m("siralama.html", "#ranking")}">{m("Sıralamayı gör", "See the ranking")}</a><a class="btn iki" href="{m("yontemler.html", GIT)}">{m("Yöntemleri incele", "View on GitHub")}</a></div></div></div></section>
+<section class="emek"><div class="sar"><p>{m(f"<b>{b_(TEST)}</b> uçtan uca test, <b>{TOK // 10**6} milyon</b> token ve <b>{SAAT} saatten fazla</b> A100 ile ölçüldü.", f"Measured with <b>{b_(TEST)}</b> end‑to‑end tests, <b>{TOK // 10**6} million</b> tokens and more than <b>{SAAT} hours</b> on A100 GPUs.")}</p><ul><li>{m(f"<b>{b_(ETIKET)}</b> anotasyon: 750 soruyu iki model birbirinden habersiz etiketledi", f"<b>{b_(ETIKET)}</b> annotations: two models labelled all 750 questions independently")}</li><li>{m(f"<b>{b_(HAKEM)}</b> cevabı hakem model puanladı", f"<b>{b_(HAKEM)}</b> answers scored by a judge model")}</li><li>{m("<b>100</b> soruyu ve <b>100</b> cevabı ayrıca bir insan kontrol etti", "<b>100</b> questions and <b>100</b> answers also checked by a person")}</li><li>{m("<b>23</b> teknik tek tek denendi", "<b>23</b> techniques tested one at a time")}</li></ul></div></section>"""
+    sir = '<div id="ranking"></div>' + bol(bb(m("Genel sıralama", "Overall ranking"), m("Kanıtın ilk 5 sayfada bulunma oranı, %. 642 cevaplanabilir soru.", "Share of the evidence found in the top 5 pages (recall@5), %. 642 answerable questions."), m('<a href="siralama.html">Ayrıntılı sıralama</a>', f'<a href="{GIT}/tree/main/results/v1/tables">Full result tables</a>'), m("<b>Koyu mavi:</b> Birinciden farkı istatistiksel olarak kesin olmayan yöntemler. Bir çubuğa basarsan yöntemin sayfası açılır.", "<b>Dark blue:</b> methods whose gap to first place is not statistically certain. Each bar opens the method page, which is in Turkish.")) + '<div class="kay"><div class="cubuk" id="cubuk"></div></div>', 1)
+    git = lambda y, tr, e_: f'<a href="{g(y)}"{" hreflang=tr" if en else ""}>{m(tr, e_)}</a>'
+    bul = '<div id="findings"></div>' + bol(bb(m("Ne öğrendik?", "What we learned")) + '<div class="bulgu">' + "".join(f"<div><h3>{h}</h3><p>{a}</p>{ky(L)}{l}</div>" for h, a, L, l in [
+        (m("Basit birleşim, karmaşık yöntemleri geçti", "A simple blend beat the complex methods"), m("Kelime ve anlam aramasını birleştiren Hybrid; ağaç, graf ve ajan yöntemlerinin hepsinden çok kanıt buldu.", "Hybrid merges keyword and semantic search. It found more evidence than every tree, graph and agent method."), [("Hybrid", c["r"]), ("RAPTOR", SS["10"]["r"]), (m("PageIndex ağaç", "PageIndex tree"), SS["P11"]["r"]), (m("Hybrid ajan", "Hybrid agent"), SS["17"]["r"]), ("LightRAG", SS["14"]["r"])], "" if en else git("siralama.html", "Sıralamaya git", "")),
+        (m("En büyük kazancı cross-encoder getirdi", "The cross-encoder gave the biggest gain"), m("Hybrid sonuçlarını küçük ve özel bir modelle yeniden sıralamak işe yaradı. Aynı işi büyük dil modeline yaptırmak sonucu düşürdü.", "Reranking hybrid results with a small dedicated model helped. Giving the same job to a large language model made things worse."), [(m("Cross-encoder ile", "With cross-encoder"), ce), ("Hybrid", c["r"]), (m("LLM ile", "With LLM"), llm)], "" if en else git("teknikler.html", "Teknikleri karşılaştır", "")),
+        (m("Türkçe kök bulma işe yaramış görünüyor", "Turkish stemming seems to help"), m("“Kitapların” ile “kitap” aynı sayılınca BM25 daha çok sayfa buldu. Bu ikili için ayrı istatistik testi yapmadık.", "BM25 found more pages once “kitapların” (of the books) and “kitap” (book) counted as the same word. We did not run a separate significance test for this pair."), [(m("BM25 + kök", "BM25 + stemming"), SS["2"]["r"]), ("BM25", SS["1"]["r"])], "" if en else git("yontem/2.html", "Yöntemi incele", "")),
+        (m("Tablo ve görselde Gemini öne çıktı", "Gemini led on tables and figures"), m(f"Genel sıralamada onuncu olan Gemini Embedding 2, tablo ve görsel sorularında en yüksek değeri aldı. Bu grupta yalnız {tv['5'][2]} soru var.", f"Gemini Embedding 2 ranked tenth overall but scored highest on table and figure questions. That group has only {tv['5'][2]} questions."), [("Gemini Embedding 2", tv["21"][0]), ("Hybrid", tv["5"][0]), ("ColQwen2", tv["19"][0])], "" if en else git("yontem/21.html", "Yöntemi incele", ""))]) + "</div>")
+    P = SS["P11"]
+    vs = '<div id="compare"></div>' + bol(bb(m("Vektörlü ve vektörsüz arama", "Vector and vectorless search"), m("Biri metni parçalayıp benzerini arar, diğeri belgenin bölümleri arasında ilerler.", "One splits the text and looks for similar chunks. The other walks through the document’s sections."), "" if en else '<a href="karsilastir.html">İstediğin iki yöntemi karşılaştır</a>') +
+        f"""<div class="vs"><div class="yol"><h3>Hybrid</h3><p>{m("Kelime ve anlam araması", "Keyword and semantic search")}</p><div id="vek"></div></div><table class="orta"><thead><tr><th style="text-align:center">Hybrid</th><th></th><th style="text-align:center">PageIndex</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{o}</td><td>{b}</td></tr>" for a, o, b in [(z(c["r"]), m("sayfa bulma, %", "recall@5, %"), z(P["r"])), (z(c["y"]), m("cevap puanı, %", "answer score, %"), z(P["y"])), (b_(c["tok"]), m("soru başına token", "tokens per question"), b_(P["tok"])), ("0", m("indekslenemeyen belge", "documents it could not index"), "2")])}</tbody></table><div class="yol"><h3>{m("PageIndex ağaç", "PageIndex tree")}</h3><p>{m("Bölüm ağacında ilerleme", "Walks the section tree")}</p><div id="siz"></div></div></div>""", 1)
+    olc = bol(f"""<div id="method"></div>{bb("How we measured")}<div class="bulgu"><div><h3>Same questions for everyone</h3><p>Each method ranked its best pages for the same 675 questions. We checked whether the labelled evidence was in the first five.</p></div><div><h3>Same model writes the answers</h3><p>Qwen3.5 9B read the top five pages and answered. Granite 3.3 8B judged the answers. On 100 answers also scored by a human, the two agreed 85 times.</p></div><div><h3>Differences are tested</h3><p>We resampled whole documents, not single questions, for 95% intervals, and applied Holm correction across comparisons.</p></div><div><h3>Known limits</h3><p>Twenty documents is a limited sample. The judge is generous, so answer scores may run high. Methods were told which document to search.</p></div></div>""") if en else ""
+    sss = '<div id="faq"></div>' + bol(bb(m("Sık sorulanlar", "Questions")) + '<div class="sss">' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in SSS) + "</div>", 1 if en else 0)
+    sayfa(m("index", "en/index"), "", baslik, ozet, ilk_ + sir + bul + vs + olc + sss, "ana", dil=m("tr", "en"), ld=ld)
+    return SSS
+SSS_EN = ana(True); SSS_TR = ana(False)
+# yapay zekâ araçları için kısa özet
+ING = {"2": "BM25 + stemming", "10": "RAPTOR (adapted)", "11": "Heading tree", "12": "Heading agent", "13": "GraphRAG (adapted)", "14": "LightRAG (adapted)", "17": "Hybrid agent", "3": "Grep agent", "P11": "PageIndex tree", "P12": "PageIndex agent"}
+(B / "llms.txt").write_text(f"""# DocBenchTR
+
+> Open benchmark of {len(S)} retrieval-augmented generation (RAG) methods on 20 long Turkish documents (3,866 pages) with 675 test questions. {TEST:,} end-to-end tests, {TOK // 10**6} million tokens, more than {SAAT} hours on A100 GPUs. {ETIKET:,} independent question annotations, {HAKEM:,} answers scored by a judge model, 100 questions and 100 answers checked by a person. Code and aggregate results are MIT licensed. Questions and PDFs are not published.
+
+## Ranking (recall@5 on 642 answerable questions; full-mark answer rate; input tokens per question)
+
+""" + "\n".join(f"{i+1}. {ING.get(x['id'], x['ad'])}: {x['r']*100:.1f}% recall@5, {x['y']*100:.1f}% answers, {format(x['tok'], ',') if x['tok'] else 'not recorded'} tokens" for i, x in enumerate(S)) + """
+
+The top three are not separated with statistical certainty.
+
+## Questions and answers
+
+""" + "\n\n".join(f"### {q}\n{a}" for q, a in SSS_EN) + f"""
+
+## Links
+
+- [English overview]({URL}en/)
+- [Turkish site]({URL})
+- [Source code]({GIT})
+- [Methodology]({GIT}/blob/main/docs/methodology.md)
+- [Result tables]({GIT}/tree/main/results/v1/tables)
+- [RAG guide in Turkish, 28 topics]({URL}rehber.html)
+""", "utf8")
 
 # ---------- sıralama ----------
 k2 = {r["kapsam"]: r for r in D["k2"]}
@@ -207,5 +291,5 @@ bol('<div class="iki2"><div><h2>Cevap puanı</h2><p>Bütün yöntemlerde cevabı
 
 (B / "hakkinda.html").unlink(missing_ok=True)
 YOL = sorted(p.relative_to(B).as_posix() for p in B.rglob("*.html"))
-(B / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://umitaltinozzz.github.io/docbenchtr/{'' if y == 'index.html' else y}</loc></url>\n" for y in YOL) + "</urlset>\n", "utf8")
+(B / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://umitaltinozzz.github.io/docbenchtr/{'' if y == 'index.html' else 'en/' if y == 'en/index.html' else y}</loc></url>\n" for y in YOL) + "</urlset>\n", "utf8")
 print(len(YOL), "sayfa")
