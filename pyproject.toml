@@ -1,7 +1,8 @@
 [project]
 name = "docbenchtr"
 version = "0.1.0"
-description = "A reproducible pilot benchmark for retrieval on structured Turkish legal documents"
+description = "Benchmark of 21 RAG retrieval methods on long Turkish documents"
+keywords = ["rag", "retrieval", "benchmark", "turkish", "nlp"]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
