@@ -1,0 +1,7 @@
+﻿sistem;alan;tur;durum;sayfa;grup;r;hybrid
+BM25;hukuk;cross_section;geçerli;5;2;0;1
+Hybrid + LLM rerank;saglik;direct_fact;çıktı;0;1;0;1
+PageIndex ağaç;muhendislik;paraphrase;indeks;0;1;0;1
+GraphRAG uyarlaması;finans;direct_fact;geçerli;5;1;0;1
+Grep ajanı;finans;direct_fact;boş;0;1;0;1
+ColQwen2;hukuk;cross_section;geçerli;5;2;0;1

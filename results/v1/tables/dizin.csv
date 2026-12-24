@@ -1,0 +1,28 @@
+﻿tablo;satir;kaynak;komut;sha256
+ana;84;analiz/hipotez/ana_tablo.csv;python -B analiz/uretim/tablolar.py;61f8ffc7beeb4609eaef8612f10fe1de4edf5344453f5ffcabf8f539587e34d9
+alan;110;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;beea7f22d1671523c3db2fa79b0ceddfa3dccce168882ad325bfa5f638c8537d
+tur;110;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;57dc5120696b73515a0693016eead23474731a7d49a790516f68156a9615f87e
+uzunluk;66;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;5ee40c5069b6813005455844b9658a16c92cfd8280a2b26a528330eb1bca6e8c
+uzunluk18;66;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;6bc54ca1abc89b611d912b1eaeedcc840192a4f0696c1aa714eeace4f7002878
+belge;440;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;752b470f03be10e2c6986ac04c66419298b28e3dd09e7e8b52d1287c97b2ec8e
+baslik;66;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;5dd7387173845291232152f155f4ce106aec097b690425f5a7af98348f9e71c6
+ocr;44;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;ae995c1898d1f080a8abc9dabf9b1537bc8c5bf48ba9d795de487818f64d179e
+tarama;44;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;75f77bd6a5e5f80c1ed9b0d245a55cd42a999f6ec8c5cfb80dcbd75db20d33ec
+erisim;22;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;f77ddac1b6675f9d391784ffb62e74ab6aa9871cac2116a5d583c140f0f47084
+cevap;25;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;afc953452e42de6beb1f24cab54254b617536469983f51e63ff814e5fb761658
+kanit;92;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;4521e8c736cc4f2affc221fec36fc638c61508a404297bbbdb1a3469fb04ddd0
+h6;4;analiz/hipotez/hipotez_sonuclari.json;python -B analiz/uretim/tablolar.py;4b4429f7a800fb299d76d0877fc2b12a4315b67a1563866723846659b56227f5
+senaryo;21;analiz/hipotez/ek/hakem_duyarlilik.json;python -B analiz/uretim/tablolar.py;99b482f258766011c7ac76cf8aea38ee294aa97d987e00cc9c332feaed20781d
+uyum;3;analiz/form/HAKEM-UYUM.md;python -B analiz/uretim/tablolar.py;b2080ca42d395eece22feea1eb6f7cd5e75cdbe5cb3edce453efa725cb1754cf
+inceleme;5;analiz/astra/inceleme.csv;python -B analiz/uretim/tablolar.py;1f501e0c6a5704a2e586dd99109720bab4729ea9f4e9481593610bf35e1d5f6e
+hakem;2;analiz/hipotez/SONUC.md;python -B analiz/uretim/tablolar.py;3229de6e69d08015545373b6444aa924c06f8b0549f701dd48a82e532c718b32
+teknik_katman;345;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;56adfbe169dcbc434a8753c069dc3caccdaf437b48ca3c573798acb556defdf6
+teknik;23;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;1df4aee05d23b080a44e6c0d36ff06919aef1731887bee207dfeb76383ffbc70
+ocr_motor;10;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;37a8476aeb4c93f81d0c7c61393c2456f8d1fc59556edebdcc4435088aff3c43
+kararlilik;14;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;5712eaf9db1b068bd8d8648371fe4ca00a45c33ab3d8150756ef82b1e573f7fe
+hatalar;22;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;3216569068055fd077678a29a20a47ecf587ab57febf3acf39a52dbc8587284d
+maliyet;75;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;d74594496db91ab7a7d45d269eb8c0c38d9945a8c8fda339c38d1d7bcdbf3e3f
+ornekler;6;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;579d1be834d000a5ac68bfe7b6b51f8b66bcf31bc477b3f61788ef3b56fb28d7
+rerank;6;analiz/astra/rerank.json;python -B analiz/uretim/tablolar.py;3a305b98e3f457f1202333d2d62163086091f42ac36ef472e8f46e12507311e3
+k2;3;work-*.jsonl + inputs/evaluation.json + document_features.json;python -B analiz/uretim/tablolar.py;3cc14fe465b959cd7cf1ec7e09ba72a59faac4f32ba8d6ddb87425d08cfc21a3
+hipotez;14;analiz/hipotez/hipotez_sonuclari.json;python -B analiz/uretim/tablolar.py;c8a07bb329008c2f4b2511ffcb8257a1661b05e18fbe880d4472799e690bfe35
