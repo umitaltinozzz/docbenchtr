@@ -30,6 +30,8 @@ Hybrid stays fixed and one part changes at a time: text extraction, chunking, em
 
 - **The judge is generous.** We checked 20 suspicious full-score Hybrid answers by hand and 8 were clearly wrong. Recall@5 is not affected.
 - **Some methods are adaptations.** RAPTOR, GraphRAG, LightRAG, Self-reflective, Corrective and the heading methods are not the authors' original software. Their scores should not be read as scores of those projects.
+- **Agent scores also reflect our setup.** The grep agent returned no pages for 524 of 642 questions and the heading agent for 366, mostly after reaching an eight-call limit that the prompt did not mention. Grep was case-sensitive by default. Counts are in [`donus.csv`](../results/v1/tables/donus.csv).
+- **Invalid page lists score zero.** There is no fallback. This cost LLM reranking 10.7 of the 15.3 points it lost against Hybrid, and also affected Corrective and Self-reflective.
 - **PageIndex could not index two documents.** Those questions count as zero. The tables also report the 18-document subset.
 - **20 documents is a limited sample.** Tuning questions came from the same documents.
 - **The document is known in advance.** Finding the right document in a large collection was not measured.

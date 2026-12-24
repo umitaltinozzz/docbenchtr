@@ -22,7 +22,7 @@ GraphRAG mı, RAPTOR mı, PageIndex mi, ajan mı, yoksa düz hybrid arama mı? R
 ## Ne bulduk?
 
 - **Basit hybrid arama birinci oldu.** BM25 ile vektör aramasının birleşimi, soruların **%90,1**'inde kanıtı ilk 5 sayfaya getirdi. Denediğimiz bütün ağaç, graf ve ajan yöntemlerini geçti.
-- **En iyi ek cross-encoder.** Hybrid sonuçlarını küçük ve özel bir modelle yeniden sıralamak Recall@5'i **90,1'den 94,5'e** çıkardı. Aynı işi büyük dil modeline yaptırmak 77,2'ye düşürdü.
+- **En iyi ek cross-encoder.** Hybrid sonuçlarını küçük ve özel bir modelle yeniden sıralamak Recall@5'i **90,1'den 94,5'e** çıkardı. Aynı işi büyük dil modeline (Qwen3.5 9B) yaptırmak 77,2'ye düşürdü; düşüşün çoğu modelin geçersiz liste verdiği sorulardan geldi. Bu, aşağıdaki 8. satırdan ayrı bir koşu (RRF sabiti 60 yerine 30). Cross-encoder bir teknik deneyi olduğu için sıralamada yok.
 - **Daha çok token, daha iyi sonuç getirmedi.** PageIndex ağaç araması soru başına yaklaşık 25.800 giriş tokenı kullanıp %68,3'te kaldı. Hybrid yaklaşık 5.000 token kullandı.
 - **Tablo ve görselde durum farklı.** Gemini Embedding 2 genelde 10. sırada ama tablo ve görsel sorularında %83,8 ile önde (40 soru).
 
@@ -59,7 +59,7 @@ GraphRAG mı, RAPTOR mı, PageIndex mi, ajan mı, yoksa düz hybrid arama mı? R
 
 </details>
 
-642 cevaplanabilir test sorusu. Kalın yazılan ilk üç yöntemin arasındaki fark istatistiksel olarak anlamlı değil. † Özgün yazılım değil, fikrin bizim uyarlamamız. Cevap puanını otomatik bir hakem veriyor ve biraz cömert davranıyor; asıl ölçü Recall@5. Güven aralıkları ve p değerleri [`ana.csv`](results/v1/tables/ana.csv) dosyasında.
+642 cevaplanabilir test sorusu. Kalın yazılan ilk üç yöntemin arasındaki fark istatistiksel olarak anlamlı değil. † Özgün yazılım değil, fikrin bizim uyarlamamız. Cevap puanını otomatik bir hakem veriyor ve biraz cömert davranıyor; asıl ölçü Recall@5. Grep ve başlık ajanı 642 sorunun 524 ve 366'sında hiç sayfa vermedi; çoğunda, kendilerine söylenmeyen sekiz çağrılık sınır doldu. Bu yüzden puanları kurulumumuzu da ölçüyor ([`donus.csv`](results/v1/tables/donus.csv)). Güven aralıkları ve p değerleri [`ana.csv`](results/v1/tables/ana.csv) dosyasında.
 
 ## Yöntemler nasıl çalışıyor?
 

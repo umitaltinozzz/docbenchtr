@@ -22,7 +22,7 @@ GraphRAG, RAPTOR, PageIndex, agents, visual retrieval, or plain hybrid search? M
 ## What we found
 
 - **Simple hybrid search came first.** BM25 plus dense vectors put the evidence in the top 5 pages for **90.1%** of questions, ahead of every tree, graph and agent method we ran.
-- **A cross-encoder was the best upgrade.** Reranking hybrid results with a small dedicated model raised Recall@5 from **90.1 to 94.5**. Asking an LLM to do the same job lowered it to 77.2.
+- **A cross-encoder was the best upgrade.** Reranking hybrid results with a small dedicated model raised Recall@5 from **90.1 to 94.5**. Asking an LLM (Qwen3.5 9B) to do the same job lowered it to 77.2, mostly because it returned invalid page lists on some questions. That is a separate run from row 8 below (RRF constant 30 instead of 60), and the cross-encoder is a technique experiment, so it is not in the leaderboard.
 - **More tokens did not buy more accuracy.** PageIndex tree search used about 25,800 input tokens per question and found 68.3%. Hybrid used about 5,000.
 - **Tables and figures are different.** Gemini Embedding 2 ranks 10th overall but leads on table and figure questions with 83.8% (40 questions).
 
@@ -59,7 +59,7 @@ GraphRAG, RAPTOR, PageIndex, agents, visual retrieval, or plain hybrid search? M
 
 </details>
 
-642 answerable test questions. The difference between the three methods in bold is not statistically significant. † Our adaptation of the idea, not the authors' original software. Full-score answers come from an automatic judge that tends to be generous; use Recall@5 as the main metric. Confidence intervals and Holm-corrected p values are in [`ana.csv`](results/v1/tables/ana.csv).
+642 answerable test questions. The difference between the three methods in bold is not statistically significant. † Our adaptation of the idea, not the authors' original software. Full-score answers come from an automatic judge that tends to be generous; use Recall@5 as the main metric. The grep and heading agents returned no pages for 524 and 366 of the 642 questions, mostly after hitting an eight-call limit they were not told about, so their scores also reflect our setup ([`donus.csv`](results/v1/tables/donus.csv)). Confidence intervals and Holm-corrected p values are in [`ana.csv`](results/v1/tables/ana.csv).
 
 ## See how each method works
 
