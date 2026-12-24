@@ -1,0 +1,76 @@
+﻿asama;id;ad;kayit;token_kayit;girdi;cikti;odeme;kredi;api_tahmin
+Anotasyon;Tüm kayıtlar;Tüm kayıtlar;ölçülemedi;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+İndeks;İndeks kayıtları;İndeks kayıtları;12675;12675;18710821;4171022;ölçülemedi;ölçülemedi;ölçülemedi
+Hazırlık;Yapı kayıtları;Yapı kayıtları;921;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;5;Hybrid RRF;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;5;Hybrid RRF;675;675;3346192;109231;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;5;Hybrid RRF;675;675;5045828;19323;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;9;Multi-hop;675;675;2737201;44267;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;9;Multi-hop;675;673;3357045;109711;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;9;Multi-hop;675;673;5049427;19345;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;8;Multi-query;675;675;60540;65473;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;8;Multi-query;675;675;3385301;109956;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;8;Multi-query;675;675;5089983;19200;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;7;Contextual;675;675;0;0;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;7;Contextual;675;675;3326409;108200;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;7;Contextual;675;675;4989106;19247;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;2;BM25 + kök;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;2;BM25 + kök;675;675;3278457;112102;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;2;BM25 + kök;675;675;5027985;19252;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;4;Dense E5;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;4;Dense E5;675;675;3557745;109888;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;4;Dense E5;675;675;5210361;19290;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;1;BM25;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;1;BM25;675;675;3291248;104820;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;1;BM25;675;675;5017904;19315;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;6;Hybrid + LLM rerank;675;675;6656906;19475;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;6;Hybrid + LLM rerank;675;591;2180468;85825;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;6;Hybrid + LLM rerank;675;591;3286295;16740;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;10;RAPTOR uyarlaması;675;675;0;0;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;10;RAPTOR uyarlaması;675;675;3498666;95893;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;10;RAPTOR uyarlaması;675;675;5083674;19244;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;21;Gemini Embedding 2;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;21;Gemini Embedding 2;675;675;3983132;106456;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;21;Gemini Embedding 2;675;675;5364497;19369;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;P11;PageIndex ağaç;675;597;14867386;97723;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;P11;PageIndex ağaç;675;597;2540345;83393;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;P11;PageIndex ağaç;675;597;3834402;17155;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;17;Hybrid ajan;675;675;5455742;114173;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;17;Hybrid ajan;675;669;961148;65231;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;17;Hybrid ajan;675;669;1600420;18736;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;16;Corrective;675;675;3372381;16593;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;16;Corrective;675;550;1640678;73508;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;16;Corrective;675;550;2520063;15403;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;19;ColQwen2;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;19;ColQwen2;675;675;2905696;105922;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;19;ColQwen2;675;675;4399461;19449;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;15;Self-reflective;675;675;3857504;22246;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;15;Self-reflective;675;532;900566;56928;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;15;Self-reflective;675;532;1484804;14833;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;14;LightRAG uyarlaması;675;675;61890;41240;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;14;LightRAG uyarlaması;675;675;3584676;110767;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;14;LightRAG uyarlaması;675;675;5266793;19413;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;P12;PageIndex ajan;675;0;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;P12;PageIndex ajan;675;554;1649394;68839;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;P12;PageIndex ajan;675;554;2591956;15820;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;13;GraphRAG uyarlaması;675;675;61890;41240;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;13;GraphRAG uyarlaması;675;675;4197497;87945;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;13;GraphRAG uyarlaması;675;675;5721985;19552;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;11;Başlık ağacı;675;675;3485845;57406;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;11;Başlık ağacı;675;609;1585774;63108;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;11;Başlık ağacı;675;609;2430688;17511;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;12;Başlık ajanı;675;675;12504629;209356;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;12;Başlık ajanı;675;669;676954;37463;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;12;Başlık ajanı;675;669;1178054;19416;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;3;Grep ajanı;675;675;4615974;175995;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;3;Grep ajanı;675;654;359623;15535;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;3;Grep ajanı;675;654;689865;19124;ölçülemedi;ölçülemedi;ölçülemedi
+Arama;18;K2 tam belge;675;675;2372965;6060;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;18;K2 tam belge;675;75;2373913;15452;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;18;K2 tam belge;648;48;1422457;1331;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;none;Belgesiz;675;675;70475;8552;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;none;Belgesiz;675;675;290245;19796;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;oracle;İdeal kanıt;675;675;807847;66248;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;oracle;İdeal kanıt;675;675;1420357;18700;ölçülemedi;ölçülemedi;ölçülemedi
+Cevap;compress;Sıkıştırma;675;675;727563;90889;ölçülemedi;ölçülemedi;ölçülemedi
+Hakem;compress;Sıkıştırma;675;675;1258634;18740;ölçülemedi;ölçülemedi;ölçülemedi
