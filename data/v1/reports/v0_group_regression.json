@@ -1,0 +1,65 @@
+{
+  "measurement": true,
+  "source": "results/per_query.json (v0 pilot saved rankings, read-only)",
+  "compared_rows": 252,
+  "max_abs_difference_v0_vs_v1_original": 0.0,
+  "equivalence_original": true,
+  "unique_documents": [
+    "kvkk_6698",
+    "tuketicinin_korunmasi_6502",
+    "yuksekogretim_2547"
+  ],
+  "question_count": 36,
+  "per_method": {
+    "BM25": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.7638888888888888,
+      "v1_group_recall@5_mean": 0.7638888888888888,
+      "v1_expanded_recall@5_mean": 0.7638888888888888,
+      "v1_complete@5_mean": 0.6944444444444444
+    },
+    "BM25 (Turkish stemmed)": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.7222222222222222,
+      "v1_group_recall@5_mean": 0.7222222222222222,
+      "v1_expanded_recall@5_mean": 0.75,
+      "v1_complete@5_mean": 0.6944444444444444
+    },
+    "Dense (multilingual-e5-base)": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.75,
+      "v1_group_recall@5_mean": 0.75,
+      "v1_expanded_recall@5_mean": 0.8194444444444444,
+      "v1_complete@5_mean": 0.7777777777777778
+    },
+    "Hybrid (RRF)": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.7916666666666666,
+      "v1_group_recall@5_mean": 0.7916666666666666,
+      "v1_expanded_recall@5_mean": 0.8333333333333334,
+      "v1_complete@5_mean": 0.8055555555555556
+    },
+    "PageIndex LLM Tree Search": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.4722222222222222,
+      "v1_group_recall@5_mean": 0.4722222222222222,
+      "v1_expanded_recall@5_mean": 0.4722222222222222,
+      "v1_complete@5_mean": 0.4444444444444444
+    },
+    "PageIndex agentic (default instructions)": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.2222222222222222,
+      "v1_group_recall@5_mean": 0.2222222222222222,
+      "v1_expanded_recall@5_mean": 0.2222222222222222,
+      "v1_complete@5_mean": 0.19444444444444445
+    },
+    "PageIndex agentic (read-pages instruction)": {
+      "rows": 36,
+      "v0_recall@5_mean": 0.1527777777777778,
+      "v1_group_recall@5_mean": 0.1527777777777778,
+      "v1_expanded_recall@5_mean": 0.1527777777777778,
+      "v1_complete@5_mean": 0.1388888888888889
+    }
+  },
+  "note": "New scoring uses grouped evidence; expanded groups keep v0 equivalent pages as alternatives within one provision. v0 files were not modified."
+}

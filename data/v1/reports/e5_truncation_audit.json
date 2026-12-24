@@ -1,0 +1,33 @@
+{
+  "measurement": true,
+  "source": "data/processed/pages.jsonl (v0 pilot, 3 PDFs / 500 pages; regression evidence only)",
+  "embedding_model": "intfloat/multilingual-e5-base",
+  "embedding_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "tokenizer_class": "XLMRobertaTokenizerFast",
+  "pages": 500,
+  "count_definition": "special tokens + 'passage: ' prefix + text tokens",
+  "pages_over_512": 389,
+  "median_full_tokens": 620.0,
+  "max_full_tokens": 1154,
+  "min_full_tokens": 4,
+  "median_content_tokens": 616.0,
+  "max_content_tokens": 1150,
+  "over_limit_token_share": 0.2001040528588523,
+  "window_audit": {
+    "texts": 500,
+    "texts_over_limit": 389,
+    "total_content_tokens": 286315,
+    "total_full_tokens": 288315,
+    "tokens_in_over_limit_texts": 255305,
+    "over_limit_text_token_share": 0.8916927160644744,
+    "tokens_beyond_limit": 57693,
+    "over_limit_token_share": 0.2001040528588523,
+    "max_full_tokens": 1154,
+    "max_tokens": 512,
+    "overlap_fraction": 0.15,
+    "window_count": 891,
+    "clipped_tokens": 0,
+    "uncovered_tokens": 0,
+    "last_token_covered_all": true
+  }
+}

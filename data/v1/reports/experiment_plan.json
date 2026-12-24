@@ -1,0 +1,261 @@
+{
+  "planning_only": true,
+  "note": "Worklist counts and token buckets are plans, not measured results or purchase approvals.",
+  "system_count": 21,
+  "supplementary_extraction": [
+    {
+      "engine": "oxr",
+      "config": {
+        "extraction": "oxr",
+        "chunking": "structural",
+        "embedding": "e5_base",
+        "store": "numpy_exact",
+        "query": "original",
+        "postprocessing": "none",
+        "metadata": "none"
+      },
+      "status": "not_run",
+      "included_in_primary_totals": false,
+      "max_extra_retrieval_jobs": 675
+    }
+  ],
+  "axes": {
+    "extraction": [
+      "pdftotext_ocr_base",
+      "tika",
+      "docling",
+      "tesseract",
+      "paddleocr",
+      "olmocr"
+    ],
+    "chunking": [
+      "structural",
+      "page",
+      "fixed_512_15",
+      "semantic",
+      "small_to_big"
+    ],
+    "embedding": [
+      "e5_base",
+      "bge_m3"
+    ],
+    "store": [
+      "numpy_exact",
+      "qdrant_exact",
+      "qdrant_hnsw",
+      "opensearch"
+    ],
+    "query": [
+      "original",
+      "rewrite",
+      "hyde",
+      "multi_query",
+      "decomposition"
+    ],
+    "postprocessing": [
+      "none",
+      "llm_rerank",
+      "cross_encoder_rerank",
+      "context_compression"
+    ],
+    "metadata": [
+      "none",
+      "section_filter",
+      "reference_filter",
+      "field_filter_noop"
+    ]
+  },
+  "axis_config_count_total": 24,
+  "axis_config_count_extra_over_base": 23,
+  "systems": [
+    {
+      "id": "1",
+      "name": "BM25",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "2",
+      "name": "BM25 + Türkçe kökleme",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "3",
+      "name": "Grep ajanı",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "4",
+      "name": "Naive RAG (Dense)",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "5",
+      "name": "Hybrid (RRF)",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "6",
+      "name": "Hybrid + LLM rerank",
+      "group": "other_online",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "7",
+      "name": "Contextual Retrieval",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "8",
+      "name": "Multi-query RAG",
+      "group": "other_online",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "9",
+      "name": "Multi-hop RAG",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "10",
+      "name": "RAPTOR",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "11",
+      "name": "PageIndex LLM Tree Search",
+      "group": "other_online",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "12",
+      "name": "PageIndex ajan",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "13",
+      "name": "GraphRAG",
+      "group": "other_online",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "14",
+      "name": "LightRAG",
+      "group": "other_online",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "15",
+      "name": "Prompted Self-Reflective RAG (Self-RAG-inspired)",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "16",
+      "name": "Closed-Corpus Corrective RAG (CRAG-inspired)",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "17",
+      "name": "K1: Ajan tabanlı Hybrid",
+      "group": "agent",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "18",
+      "name": "K2: Uzun bağlam",
+      "group": "k2_reference",
+      "online_llm": true,
+      "status": "not_run"
+    },
+    {
+      "id": "19",
+      "name": "ColQwen2",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "20",
+      "name": "ColiVara",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    },
+    {
+      "id": "21",
+      "name": "Gemini Embedding 2",
+      "group": "classical_preindexed_visual",
+      "online_llm": false,
+      "status": "not_run"
+    }
+  ],
+  "dev_questions": 75,
+  "test_questions": 675,
+  "system_main_jobs": 14175,
+  "stability_extra_jobs": 2400,
+  "stability_online_system_count": 12,
+  "axis_extra_jobs": 15525,
+  "base_shared_with_hybrid_system": true,
+  "deduplicated_retrieval_jobs_total": 32100,
+  "standard_answer_inputs": 15525,
+  "judge_inputs_estimate": 15525,
+  "cost_buckets": {
+    "retrieval_online_llm": {
+      "planning_estimate": true,
+      "note": "Audit §6 planning scenario; replace with measured capacity ledger before final budget.",
+      "source": "V1-DENETIM-RAPORU.md §6 Ö29",
+      "input_tokens_plan": 201250000,
+      "output_tokens_plan": 7175000
+    },
+    "axis_and_answer": {
+      "planning_estimate": true,
+      "input_tokens_plan": 78300000,
+      "output_tokens_plan": 3915000
+    },
+    "index_builds": {
+      "planning_estimate": true,
+      "input_tokens_plan": 105000000,
+      "output_tokens_plan": 7100000
+    },
+    "separate_external": {
+      "note": "Question generation, 2 annotators, adjudicator, answer judge, storage, visual API and human time are budgeted outside the single-backbone GPU estimate.",
+      "items": [
+        "generator A (subscription/API)",
+        "blind annotators B and C (2 x accepted+rejected drafts)",
+        "disagreement adjudicator",
+        "answer judge per answer input",
+        "visual systems 19-21",
+        "storage, transfer and human review time"
+      ]
+    }
+  },
+  "dedupe_rule": "job key = config/input hash + split + question_id + repeat; identical config/input results reused once",
+  "protocol_snapshot_hash": "6b03ac718e0a74a24ca069148ef93e42a56447b83d5debb3c17c037523e45656"
+}
