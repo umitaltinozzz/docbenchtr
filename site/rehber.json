@@ -1,0 +1,946 @@
+[
+ {
+  "title": "RAG nedir?",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "RAG (Retrieval-Augmented Generation), bir dil modelinin cevap üretmeden önce harici bir belge koleksiyonundan ilgili parçaları getirip bu kanıtla birlikte cevap yazmasını sağlayan yaklaşımdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge koleksiyonu metne çıkarılır, parçalara bölünür ve aranabilir bir indekse yazılır.\n2. Kullanıcı sorusu aynı temsil biçimine dönüştürülür.\n3. Erişim katmanı sözcüksel, yoğun (vektör), grafik veya ajan tabanlı yöntemlerle aday parçaları sıralar.\n4. İsteğe bağlı sorgu ve sonuç adımları adayları genişletir, yeniden sıralar veya sıkıştırır.\n5. Seçilen kanıt sayfaları modelin bağlamına sayfa etiketleriyle verilir, model yalnız bu kanıta dayalı cevap üretir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Modelin eğitim verisinde olmayan kurumsal ya da güncel belgelerde, kaynak göstermenin ve sayfa düzeyinde doğrulanabilirliğin önemli olduğu sorularda.\n- İşe yaramaz: Sorunun cevabı belgede yoksa, belge çıkarımı bozuksa veya yanlış parçalar getiriliyorsa, RAG tek başına doğru cevap garantisi vermez. Çok uzun belgelerde erişim kalitesi ve bağlam bütçesi ayrıca sınırlayıcıdır."
+   ]
+  ],
+  "result": "Hybrid için ilk beş sayfada ortalama kanıt kapsamı %90,08, hakemin tam puan oranı %89,88 oldu. Ölçütlerin yakınlığı aynı sorularda başarı anlamına gelmez.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "Google Cloud Codelab — Building Agents with Retrieval-Augmented Generation",
+    "https://codelabs.developers.google.com/codelabs/production-ready-ai-with-gc/7-advanced-agent-capabilities/building-agents-with-retrieval-augmented-generation?hl=en"
+   ],
+   [
+    "Google Cloud — Core concepts of AI agents",
+    "https://cloud.google.com/resources/core-concepts-ai-agents"
+   ]
+  ],
+  "src": "01-rag-nedir.md"
+ },
+ {
+  "title": "Embedding ve vektörleştirme",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Embedding (gömme), metni anlam yakınlığını koruyan sabit boyutlu bir sayı vektörüne çevirme işlemidir, vektörleştirme ise sorgu ve belge parçalarını aynı gömme uzayına taşıyarak benzerlikle aramayı mümkün kılar."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge sayfaları veya parçaları token sınırına uygun pencerelere ayrılır.\n2. Her pencere, modelin beklediği \"passage:\" öneki korunarak gömme modeline verilir.\n3. Model metni gizli bir vektöre dönüştürür, vektörler normalize edilip saklanır.\n4. Sorgu aynı modelle \"query:\" önekiyle gömülür.\n5. Sorgu vektörü ile belge vektörleri arasındaki kosinüs benzerliği hesaplanır, en yüksek skorlu parçalar sıralanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Soru ile belge farklı kelimelerle aynı anlamı anlattığında, kısa sorguları uzun pasajlarla eşleştirmenin gerektiği yoğun erişimde.\n- İşe yaramaz: Model girilen metnin sonunu kırpıyorsa, önekler karıştırılıyorsa veya nadir terim, madde numarası gibi birebir eşleşme gereken ipuçları önemliyse. Eğitim dağılımı dışındaki alanlarda ve düşük kaynaklı dillerde performans düşebilir."
+   ]
+  ],
+  "result": "Hybrid içinde E5 yerine BGE-M3 kullanıldığında erişim %92,50 oldu. Ortak Holm ailesinde bu fark anlamlı değildi.",
+  "refs": [
+   [
+    "intfloat/multilingual-e5-base model kartı",
+    "https://huggingface.co/intfloat/multilingual-e5-base"
+   ],
+   [
+    "MTEB makalesi",
+    "https://arxiv.org/abs/2210.07316"
+   ],
+   [
+    "MMTEB",
+    "https://arxiv.org/abs/2502.13595"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ]
+  ],
+  "src": "02-embedding-ve-vektorlestirme.md"
+ },
+ {
+  "title": "İndeksleme",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "İndeksleme, belge koleksiyonundaki sayfa ve parçaları sorgu anında hızlıca erişilebilir bir yapıya önceden dönüştürme ve kaydetme işlemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge sayfaları fiziksel sayfa numarası korunarak çıkarılır.\n2. Metin yapı farkındalıklı ya da sabit pencerelerle parçalara bölünür, her parçaya kaynak sayfa ve üst bölüm yolu bağlanır.\n3. Sözcüksel dizin için terimler ve belge içi sıklıklar, yoğun dizin için parça vektörleri hesaplanır.\n4. Özet tabanlı veya grafik tabanlı yöntemlerde ek düğümler, kenarlar ve kaynak izleri oluşturulur.\n5. Dizin diske yazılır, her kayıt parça → fiziksel sayfa → PDF hash zinciriyle izlenebilir olmalıdır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Koleksiyon birden fazla kez sorgulanacaksa, gecikme ve maliyet sorgu başına ölçülüyorsa, kaynak sayfa izi zorunluysa.\n- İşe yaramaz: Tek seferlik küçük belgede dizin kurulum maliyeti sorgu tasarrufundan büyük olabilir. Belge sık değişiyorsa artımlı güncelleme olmadan eski indeks yanlış kanıt döndürür. Çıkarım hataları indekse taşınırsa sonraki tüm adımlar bu hatayı tekrarlar."
+   ]
+  ],
+  "result": "PageIndex iki belgeyi indeksleyemedi. Bu nedenle tam kapsam ve yalnız indekslenebilen belgeler ayrıca değerlendirildi.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "BEIR",
+    "https://arxiv.org/abs/2104.08663"
+   ],
+   [
+    "VectifyAI/PageIndex",
+    "https://github.com/VectifyAI/PageIndex"
+   ]
+  ],
+  "src": "03-indeksleme.md"
+ },
+ {
+  "title": "Vektör veritabanı nedir, ne zaman gerekir?",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Vektör veritabanı, gömme vektörlerini benzerlik araması yaparak saklayan, filtreleme ve yaklaşık en yakın komşu erişimini sunan depodur."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Parça vektörleri kimlik, belge ve sayfa meta verisiyle birlikte depoya yazılır.\n2. Sorgu vektörü aynı modelle üretilir ve depoya aranacak vektör olarak gönderilir.\n3. Depo, tam arama ya da HNSW gibi bir yaklaşık komşu indeksiyle en yakın vektörleri bulur.\n4. İsteğe bağlı metadata filtresi sonuçları daraltır.\n5. Depo, parça kimlikleri ve mesafeleri döndürür, üst katman bunları fiziksel sayfa sıralamasına çevirir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Koleksiyon milyonlarca parçaya çıktığında, çok kullanıcılı ve sürekli güncellenen serviste, metadata filtresiyle birlikte ölçeklenebilir arama gerektiğinde.\n- İşe yaramaz: Küçük koleksiyonda NumPy ile tam arama daha basit ve kesindir, yaklaşık indeks doğruluk kaybı getirebilir. Vektör veritabanı sözcüksel eşleşmeyi tek başına çözmez, nadir terim ve madde numarası için BM25 gerekir."
+   ]
+  ],
+  "result": "Hybrid ile aynı ilk beş sayfa kümesi Qdrant HNSW ile 672, OpenSearch ile 673 sorguda bulundu. Toplam 675 sorgu vardı.",
+  "refs": [
+   [
+    "MTEB",
+    "https://arxiv.org/abs/2210.07316"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "04-vektor-veritabani.md"
+ },
+ {
+  "title": "Belge işleme: PDF metin çıkarımı, Tika, Docling, OCR",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Belge işleme, PDF sayfalarındaki metni, tabloyu ve düzeni OCR ya da ayrıştırıcı araçlarla aranabilir sayfa metnine dönüştürme adımıdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. PDF fiziksel sayfa sayısıyla açılır, boş ve taranmış sayfalar dahil hiçbir sayfa düşürülmez.\n2. Metin katmanı bulunan sayfalarda sabit çıkarıcı (pdftotext -layout veya seçilen ayrıştırıcı) çalıştırılır.\n3. Metin katmanı olmayan sayfalarda sayfa görüntüsü OCR motoruna verilir ve metin katmanıyla birleştirilir.\n4. Tablo, başlık ve okuma sırası bilgisi mümkün olduğunca korunur.\n5. Çıktı fiziksel sayfa numarasıyla kaydedilir, aynı sayfa görüntüsü görsel sistemlere ve ortak cevap aşamasına da kaynak olur."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Metin katmanı güvenilir olan dijital PDF'lerde hızlı çıkarım, taranmış belgelerde OCR, tablo ve başlık yapısı önemliyse düzen farkındalıklı ayrıştırıcılarda.\n- İşe yaramaz: OCR kalitesi düşükse hatalı metin sonraki tüm aramaları bozar. VLM tabanlı OCR başlık/altbilgiyi temizlerken hukuki künye veya tarih gibi bilgileri silebilir, ham ve temizlenmiş çıktı ayrı saklanmalıdır."
+   ]
+  ],
+  "result": "OCR sayfası içeren 56 soruda Docling %90,18, temel yöntem %89,29 erişim sağladı. Bu oran karakter doğruluğunu ölçmez.",
+  "refs": [
+   [
+    "OCRTurk",
+    "https://arxiv.org/abs/2602.03693"
+   ],
+   [
+    "kod",
+    "https://github.com/metunlp/ocrturk"
+   ],
+   [
+    "Docling",
+    "https://github.com/docling-project/docling"
+   ],
+   [
+    "Apache Tika",
+    "https://github.com/apache/tika"
+   ],
+   [
+    "Tesseract OCR",
+    "https://github.com/tesseract-ocr/tesseract"
+   ],
+   [
+    "Türkçe dil verisi",
+    "https://github.com/tesseract-ocr/tessdata/blob/main/tur.traineddata"
+   ],
+   [
+    "PaddleOCR",
+    "https://github.com/PaddlePaddle/PaddleOCR"
+   ],
+   [
+    "olmOCR",
+    "https://github.com/allenai/olmocr"
+   ]
+  ],
+  "src": "05-belge-isleme-pdf-tika-docling-ocr.md"
+ },
+ {
+  "title": "Chunking: sabit, yapı farkındalıklı (smart), semantik, small-to-big",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Chunking (parçalama), sayfa metnini erişim ve gömme için daha küçük, sınırları belirli birimlere ayırma işlemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Sayfa: Her fiziksel sayfa tek parça olarak alınır.\n2. Sabit boyut: Metin 512 tokenlık pencerelere bölünür, pencereler kullanılabilir metnin %15'i kadar örtüşür.\n3. Yapı farkındalıklı (smart): Başlık, bölüm ve madde numarası gibi yapı sınırları izlenir, yapı yoksa sabit pencereye düşülür.\n4. Semantik: Ardışık cümlelerin gömme benzerliğindeki kırılmalar parça sınırı sayılır.\n5. Small-to-big: Küçük parçayla aranır, eşleşen parçanın üst bölümü veya çevresi kanıt olarak getirilir. Her parça kaynak sayfaya ve üst bölüm yoluna bağlanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Yapılı mevzuat ve raporlarda madde/bölüm bazlı arama, uzun sayfalarda token sınırını aşmamak için sabit pencere, bağlamı koruyup kısa parçayla arama gerektiğinde small-to-big.\n- İşe yaramaz: Yapı yoksa smart yöntem sabit pencereye düşer ve oranı bildirilmelidir. Çok küçük parçalar bağlamı koparır, aşırı örtüşme aynı kanıtı tekrar getirir. Semantik parçalama ek hesaplama maliyeti getirir ve dil/model seçimine duyarlıdır."
+   ]
+  ],
+  "result": "Sayfa tabanlı parçalamada %87,54, yapısal temel yöntemde %90,08 erişim görüldü.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ],
+   [
+    "Turkish Official Gazette hybrid RAG",
+    "https://www.mdpi.com/2076-3417/16/21/10554"
+   ]
+  ],
+  "src": "06-chunking.md"
+ },
+ {
+  "title": "Metadata ve metadata filtreleme",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Metadata, belge sayfasına ve parçasına bağlı yapısal bilgidir, metadata filtreleme ise sorgudan çıkarılan alan, bölüm, madde veya tarih koşuluyla adayları arama öncesi ya da sonrası daraltma işlemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Her sayfa için belge kimliği, alan, bölüm yolu, sayfa numarası, tablo/şekil/tarama bayrakları ve başlık yoğunluğu kaydedilir.\n2. Parçalar üst bölüm yolunu ve gerekiyorsa madde veya şekil numarasını miras alır.\n3. Sorgudaki açık ya da örtük yapısal etiketler (ör. belirli bir madde veya bölüm) ayrıştırılır.\n4. Filtre adaylara uygulanır, kalan adaylar skorlanır ve sıralanır.\n5. Elenen aday sayısı, doğru sayfanın elenip elenmediği ve filtresiz duruma göre fark raporlanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Çok belgeli koleksiyonda alan/tarih sınırı gerektiğinde, sorgu madde, bölüm veya şekil numarası içerdiğinde aday havuzunu küçültmek için.\n- İşe yaramaz: Belge zaten biliniyorsa alan filtresi genellikle etkisizdir. Sorgu yanlış etiket çıkarırsa doğru sayfa elenir ve geri dönüşü olmayan kayıp oluşur. Metadata kalitesiz veya başlık desenleri tutarsızsa filtre güvenilirliği düşer."
+   ]
+  ],
+  "result": "Bölüm ve kaynakça filtrelerinin her biri yalnız bir sorguda ilk on sırasını değiştirdi. Alan filtresi hiçbir sıralamayı değiştirmedi.",
+  "refs": [
+   [
+    "KDV RAG Benchmark",
+    "https://huggingface.co/datasets/dokukoza/kdv-rag-benchmark"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "07-metadata-ve-filtreleme.md"
+ },
+ {
+  "title": "Sözcüksel arama: BM25, kökleme, grep",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Sözcüksel arama, sorgu terimleriyle belge terimlerinin birebir veya köke indirgenmiş örtüşmesine göre sayfa sıralar, BM25 bu örtüşmeyi terim seyrekliği ve belge uzunluğuyla ağırlıklandırır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Türkçe metin küçük harfe çevrilir ve Unicode/durak sözcüğü normalizasyonundan geçirilir.\n2. Terimler tokenize edilir, kökleme seçeneğinde Türkçe Snowball kökleyicisi ekleri kaldırır.\n3. Belge içi IDF, terim sıklığı ve uzunluk normalizasyonuyla her sayfa için BM25 skoru hesaplanır.\n4. En yüksek skorlu, benzersiz sayfalar ilk k'ya döndürülür.\n5. Grep ajanında ise omurga LLM'e yalnız grep(regex) ve read_page(n) araçları verilir, ajan desen arayıp sayfa okur."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Madde numarası, terim adı, kısaltma veya rakam gibi birebir eşleşme gerektiren Türkçe hukuki ve teknik metinlerde, düşük maliyetli güçlü bir taban olarak.\n- İşe yaramaz: Soru belgedeki kelimelerden tamamen farklı ifadelerle yazılmışsa eşleşme kaçabilir. Türkçe ekler yüzünden yalın tokenizer hassasiyeti düşer, kökleme her zaman doğru morfolojik çözümleme değildir. Grep ajanı bütün belgeyi bağlama taşırsa maliyet ve bütçe riski doğurur."
+   ]
+  ],
+  "result": "BM25 %81,20, kök indirgemeli sürüm %85,51 erişim sağladı.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "BEIR",
+    "https://arxiv.org/abs/2104.08663"
+   ],
+   [
+    "Turkish RAG Benchmark — Akademik Metinler",
+    "https://github.com/Turkish-RAG-Benchmark/turkish-rag-benchmark"
+   ]
+  ],
+  "src": "08-sozcüksel-arama-bm25-kokleme-grep.md"
+ },
+ {
+  "title": "Naive RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Naive RAG, soruyu doğrudan gömme vektörüne çevirip vektör veritabanında en benzer parçaları getiren ve bu parçaları modele veren en sade erişim hattıdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belgeler sayfa veya sabit pencerelerle parçalanır ve E5 modeliyle vektörleştirilir.\n2. Parça vektörleri kaynak sayfa ve bölüm bilgisiyle Qdrant'a yazılır.\n3. Kullanıcı sorusu query: önekiyle aynı modele gömülür.\n4. Qdrant tam aramada sorguya en yakın parçaları döndürür.\n5. Parça skorları sayfa maksimumuyla fiziksel sayfalara çevrilir, benzersiz ilk 10 sayfa sıralanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Düşük gecikme ve basit bakım isteyen, anlamsal yeniden ifadelerin sık olduğu tek dilli ya da çok dilli metin erişiminde, diğer yöntemlerin karşılaştırılacağı yalın taban olarak.\n- İşe yaramaz: Nadir terim, madde numarası veya kısaltma eşleşmesinin kritik olduğu Türkçe hukuki metinlerde tek kanal yetersiz kalabilir. E5 kesmesi uzun sayfaların sonunu görmezden gelir, sorgu yeniden yazılmadığında kısa ya da belirsiz sorular yanlış komşuluğa düşer."
+   ]
+  ],
+  "result": "Dense E5, 642 cevaplanabilir soruda ortalama %82,01 kanıt kapsamına ulaştı.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "intfloat/multilingual-e5-base",
+    "https://huggingface.co/intfloat/multilingual-e5-base"
+   ],
+   [
+    "Google Cloud Codelab — Building Agents with RAG",
+    "https://codelabs.developers.google.com/codelabs/production-ready-ai-with-gc/7-advanced-agent-capabilities/building-agents-with-retrieval-augmented-generation?hl=en"
+   ]
+  ],
+  "src": "09-naive-rag.md"
+ },
+ {
+  "title": "Hybrid search ve RRF",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Hybrid search, sözcüksel (BM25) ve yoğun (vektör) arama listelerini birleştirir, RRF (Reciprocal Rank Fusion) bu listeleri sıra numaralarına dayanarak tek sıralamaya indirger."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Aynı sorgu ile BM25 ve Dense kanalları ayrı ayrı çalıştırılır, her kanal tam sayfa listesi üretir.\n2. Her sayfa için RRF katkısı 1 / (k + sıra) ile hesaplanır, DocBenchTR'de sabit k = 60 kullanılır.\n3. Bir sayfanın yalnız bir kanalda geçmesi durumunda diğer kanaldan katkı gelmez, eksik sıra doldurulmaz.\n4. Füzyon skorları büyükten küçüğe sıralanır, eşitlikte küçük fiziksel sayfa önce gelir.\n5. İlk 10 benzersiz sayfa döndürülür ve eşitlik oranı kaydedilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Birebir terim eşleşmesi ile anlamsal yakınlığın birlikte gerektiği belgelerde, iki kanalın hataları birbirini kısmen dengelediğinde. Sorgu ve sonuç işleme ablasyonlarının sabit tabanı olarak da idealdir.\n- İşe yaramaz: Kanallardan biri tamamen alakasız gürültü üretiyorsa füzyon bu gürültüyü de sıralamaya taşır. RRF skor büyüklüklerini değil sıraları kullanır, kalibre edilmiş olasılık isteyen uygulamalarda yetersizdir. Aday derinliği düşükse birleştirme kazancı sınırlı kalır."
+   ]
+  ],
+  "result": "Hybrid için k=30 seçildi. Multi-query, Multi-hop ve LLM yeniden sıralama havuzlarında k=60 korundu.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "Google Cloud Codelab — Building Agents with RAG",
+    "https://codelabs.developers.google.com/codelabs/production-ready-ai-with-gc/7-advanced-agent-capabilities/building-agents-with-retrieval-augmented-generation?hl=en"
+   ]
+  ],
+  "src": "10-hybrid-search-ve-rrf.md"
+ },
+ {
+  "title": "Query rewriting",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Query rewriting, kullanıcının kısa ya da belirsiz sorgusunu arama için daha açık, anahtar terimleri belirgin ve arama motorunun eşleştirebileceği bir biçime yeniden yazma adımıdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Orijinal soru ve yalnızca belge kimliği omurga LLM'e verilir, soru türü veya gold bilgi verilmez.\n2. LLM, bağlamdan bağımsız tek bir yeniden yazılmış sorgu üretir.\n3. Yeniden yazılan sorgu seçilen kanalda (BM25, Dense veya Hybrid) aranır.\n4. İsteğe bağlı olarak orijinal sorgunun sonucu da karşılaştırma amaçlı tutulur.\n5. Sistem yine fiziksel sayfa sıralaması ve iz kaydı döndürür, tüketilen çağrı ve token ortak bütçeye sayılır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Kısa, günlük dilde veya eksiltili yazılmış sorguların belge terminolojisine yaklaştırılması gerektiğinde, Türkçe eklerin ve eş anlamlıların birebir eşleşmeyi zorlaştırdığı durumlarda.\n- İşe yaramaz: Yeniden yazma sorgunun niyetini kaydırırsa doğru sayfa kaçar, ayrıca her sorguda ek LLM çağrısı gecikme ve token maliyeti getirir. Madde numarası gibi birebir ipuçları yeniden yazımda kaybolabilir."
+   ]
+  ],
+  "result": "Sorguyu yeniden yazan teknik varyant %88,06 erişim sağladı. Tek başına yeniden yazma genel bir kazanç göstermedi.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ],
+   [
+    "kod",
+    "https://github.com/metunlp/ragturk"
+   ],
+   [
+    "Google Cloud Codelab — Building Agents with RAG",
+    "https://codelabs.developers.google.com/codelabs/production-ready-ai-with-gc/7-advanced-agent-capabilities/building-agents-with-retrieval-augmented-generation?hl=en"
+   ]
+  ],
+  "src": "11-query-rewriting.md"
+ },
+ {
+  "title": "HyDE",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "HyDE (Hypothetical Document Embeddings), soruya cevap verebilecek hayali bir belge pasajı üretip bu pasajın gömme vektörüyle yoğun arama yapma yöntemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Omurga LLM, kullanıcı sorusuna yönelik kısa ve varsayımsal bir cevap pasajı yazar.\n2. Bu hayali pasaj E5 modeliyle passage: önekiyle gömülür.\n3. Sorgu vektörü yerine hayali pasaj vektörü kullanılarak Qdrant'ta yoğun arama yapılır.\n4. BM25 kanalı ise her zaman orijinal kullanıcı sorgusuyla çalıştırılır.\n5. Sonuçlar sayfa maksimumuyla birleştirilir ve diğer sistemlerle aynı sıralama arayüzüne yazılır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Kısa soruların belge diliyle sözcüksel örtüşmesi zayıf olduğunda, yoğun erişimde soru-cevap asimetrisini azaltmak için.\n- İşe yaramaz: LLM konu hakkında yanlış içerik uydurursa hayali vektör yanlış sayfalara gider. Ek LLM çağrısı maliyet ve gecikme doğurur, sözcüksel kanalda hayali pasaj kullanılmamalıdır. Birebir terim veya madde numarası aramasında orijinal sorgunun yerini tutmaz."
+   ]
+  ],
+  "result": "HyDE ile erişim %86,89 oldu. İki sorguda teknik hata kaydedildi.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ],
+   [
+    "intfloat/multilingual-e5-base",
+    "https://huggingface.co/intfloat/multilingual-e5-base"
+   ]
+  ],
+  "src": "12-hyde.md"
+ },
+ {
+  "title": "Multi-query RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Multi-query RAG, aynı soruyu farklı ifadelerle yeniden üreten birden fazla sorguyu ayrı ayrı arar ve sonuç listelerini RRF ile birleştirir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Omurga LLM, özgün sorguya ek olarak 4 farklı sorgu varyantı üretir, toplamda 5 sorgu kullanılır.\n2. Her sorgu Hybrid erişim hattından (BM25 + Dense) geçirilerek sayfa sıralaması üretilir.\n3. Beş sayfa listesi RRF sabiti 60 ile tek sıralamada birleştirilir, eksik sıralar doldurulmaz.\n4. Eşitlikte küçük fiziksel sayfa önce gelir ve benzersiz ilk 10 sayfa döndürülür.\n5. Sorgu üretimi ve beş arama dahil tüm çağrı ve token tüketimi ortak bütçeye işlenir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Kısa, çok anlamlı veya farklı terminolojiyle yazılabilecek sorularda, tek sorgunun kaçırdığı sayfaları alternatif ifadelerle yakalamak için.\n- İşe yaramaz: Ek 4 sorgu maliyet ve gecikmeyi belirgin artırır, bütçe darsa sorgu sayısı kısılır. Varyantlar aynı yanlış komşuluğa saparsa fuse edilen gürültü artar. Sorgu zaten net ve terim odaklıysa kazanç sınırlı olabilir."
+   ]
+  ],
+  "result": "Multi-query ana koşuda %88,68 erişim sağladı. Hybrid ile fark Holm düzeltmesinden sonra anlamlı değildi.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ]
+  ],
+  "src": "13-multi-query-rag.md"
+ },
+ {
+  "title": "Query decomposition ve multi-hop RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Query decomposition, bileşik soruyu daha basit alt sorulara ayırır, multi-hop RAG bu alt soruları sırayla erişerek ara cevapları sonraki adıma taşır ve farklı sayfalardaki kanıtları birleştirir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Omurga LLM, soruyu sıralı alt sorulara böler ve önceki ara cevaplara bağımlılıkları belirler.\n2. İlk alt soru Hybrid erişimle aranır, getirilen sayfalardan kısa bir ara cevap çıkarılır.\n3. Ara cevap sonraki alt sorunun girdisine eklenir ve erişim yinelenir.\n4. En fazla 3 adım sonunda adımların sayfa listeleri RRF ile birleştirilir.\n5. Her adımın ara cevabı, kullanılan sayfalar ve nihai sıralama ayrı kaydedilir, tüm çağrılar ortak bütçeye sayılır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Cevabın birden fazla bölüme veya maddeye dağıldığı, bir alt sonucun diğerini gerektirdiği \"bölümler arası\" sorularda, özellikle çoklu kanıt gruplarında.\n- İşe yaramaz: Tek adımda bulunabilecek basit sorularda ek çağrı maliyeti ve hata yayma riski taşır. İlk hop yanlış ara cevap üretirse sonraki adımlar bu hatayı sürdürür. 3 adım sınırı daha derin zincirleri kaçırabilir."
+   ]
+  ],
+  "result": "Multi-hop %89,15 erişim sağladı. Ayrıştırma ekseni ayrı bir uygulama olup %81,91 düzeyinde kaldı.",
+  "refs": [
+   [
+    "MultiHop-RAG",
+    "https://arxiv.org/abs/2401.15391"
+   ],
+   [
+    "kod",
+    "https://github.com/yixuantt/MultiHop-RAG"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "14-query-decomposition-ve-multi-hop.md"
+ },
+ {
+  "title": "Re-ranking (LLM ve cross-encoder)",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Re-ranking, erişim aşamasının getirdiği aday sayfaları sorgu ve sayfa içeriğini birlikte okuyarak yeniden, daha isabetli bir sıraya koyma adımıdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Hybrid erişim ilk 20 benzersiz sayfayı aday olarak getirir, havuzda daha az sayfa varsa hepsi alınır.\n2. LLM rerank: Omurga LLM, 20 adayın tam permütasyonunu tek çağrıda sıralar.\n3. Cross-encoder rerank: BAAI/bge-reranker-v2-m3 her sorgu-sayfa çiftine ayrı alaka skoru verir ve skora göre sıralar.\n4. Nihai listeden ilk 10 sayfa döndürülür.\n5. Sunulan aday sırasına duyarlılık, kazanılan/kaybedilen kanıt grupları ve Recall@20 ayrı raporlanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: İlk erişim doğru sayfayı aday havuzuna sokuyor ama üst sıralara taşıyamıyorsa, çoklu kanıt ve çeldirici sorularda ilk beşin kalitesi kritikse.\n- İşe yaramaz: Doğru sayfa ilk 20'ye hiç girmediyse rerank kurtaramaz. LLM rerank'inde aday sırası yanlılığı, belirteç maliyeti ve token bütçesi riski vardır, cross-encoder ise ek model yükleme ve GPU maliyeti getirir. Uzun sayfaların kırpılması skoru bozabilir."
+   ]
+  ],
+  "result": "Cross-encoder teknik varyantı %94,52 erişim sağladı. Bu değer için karşılık gelen cevap üretim deneyi bulunmuyor.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ]
+  ],
+  "src": "15-reranking.md"
+ },
+ {
+  "title": "Context compression",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Context compression, getirilen sayfa veya parçaların yalnız sorguyla ilgili cümle ve pasajlarını seçip bağlam penceresine daha az ama daha yoğun kanıt koyma işlemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Erişim katmanı ilk beş benzersiz sayfayı ve bunların sıralamasını belirler.\n2. Sıkıştırma adımı, sorgu ile her sayfa metnini omurga LLM'e birlikte verir.\n3. Model her sayfadan yalnız cevap için gerekli cümleleri ya da pasajları çıkarır.\n4. Sıkıştırılmış kanıt sayfa etiketleri korunarak ortak cevap şablonuna yerleştirilir.\n5. Erişilen sayfalar, cevap üreticisine verilen sayfalar ve bağlam token sayısı ayrı kaydedilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Uzun sayfalarda bağlam bütçesi daraldığında cevabı boğmadan ilgili kanıtı öne çıkarmak için, ilgisiz paragrafların cevabı dağıtmasını azaltmak istediğinde.\n- İşe yaramaz: Sıkıştırma sırasında gereken ayrıntı (dipnot, tablo satırı, istisna) yanlışlıkla atılırsa cevap yanlış veya dayanaksız olur. Ek LLM çağrısı maliyet ve gecikme ekler, erişim sıralamasını iyileştirmez çünkü yalnız cevap aşamasında çalışır."
+   ]
+  ],
+  "result": "Sıkıştırma girdi token sayısını düşürdü. Hakemin tam puan oranı %89,88’den %73,99’a indi.",
+  "refs": [
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ],
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ]
+  ],
+  "src": "16-context-compression.md"
+ },
+ {
+  "title": "Contextual Retrieval",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Contextual Retrieval, her parçanın başına belgenin bütünündeki yerini açıklayan kısa bir bağlam ekleyip bu zenginleştirilmiş parçayı hem sözcüksel hem yoğun indekse yazma yöntemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge sayfaları yapı farkındalıklı biçimde parçalara bölünür.\n2. Omurga LLM, her parça için belgedeki bölüm ve konumunu özetleyen kısa bir bağlam açıklaması üretir.\n3. Açıklama parça metninin başına eklenir.\n4. Zenginleştirilmiş parça hem BM25 hem Dense dizinine yazılır.\n5. Sorguda Hybrid (RRF) araması yapılır ve sayfa sıralaması üretilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Parçalar tek başına belirsiz kaldığında (ör. \"Bu oran %15'tir\" gibi atıflar) ve bağlam eklenmesi sözcüksel eşleşmeyi de güçlendirecekse, uzun hukuki ve teknik belgelerde.\n- İşe yaramaz: İndeksleme sırasında her parça için LLM çağrısı ciddi ilk maliyet üretir. Açıklama halüsinasyon içerirse yanlış terimler indekse girer. Parça zaten kendi kendine yeterliyse kazanç sınırlıdır."
+   ]
+  ],
+  "result": "Contextual %87,20 erişim, %88,01 otomatik tam puan oranı elde etti.",
+  "refs": [
+   [
+    "Anthropic — Contextual Retrieval",
+    "https://www.anthropic.com/research/contextual-retrieval"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "17-contextual-retrieval.md"
+ },
+ {
+  "title": "RAPTOR",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "RAPTOR, belge parçalarını anlamca kümeleyip her kümeyi özetleyerek özyinelemeli bir ağaç kurar ve aramayı hem yaprak parçalar hem üst düzey özet düğümleri üzerinde yapar."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge parçaları gömme modeliyle vektörleştirilir ve kümelenir.\n2. Omurga LLM her kümenin özetini yazar, özet düğümleri bir üst katmana yerleştirilir.\n3. Üst katman düğümleri yeniden kümelenip özetlenir, bu işlem ağaç köküne kadar yinelenir.\n4. Her düğüm kaynak yaprak parçaları, fiziksel sayfalar ve PDF hash'iyle izlenir.\n5. Sorguda ağacın seçilen katmanlarından veya tüm düğümlerden benzerlik araması yapılır, seçilen düğümler kaynak sayfalarına çevrilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Uzun belgelerde özet gerektiren, farklı bölümlere yayılmış temaları yakalamak için, hem ayrıntı hem genel bakış sorularını tek yapıda erişmek istediğinde.\n- İşe yaramaz: İndeksleme için çok sayıda özet çağrısı maliyetlidir. Üst düğüm özeti aykırı yorum içerirse yanlış sayfaya götürür, geniş bir düğümün bütün kapsamı doğrudan isabet sayılmamalıdır. Kaynak yaprak izi tutulmazsa kanıt doğrulanamaz."
+   ]
+  ],
+  "result": "Uygulama anlamsal kümeleme yerine belge sırasına göre dörtlü gruplar kullandı. Bu uyarlamanın erişimi %74,22 oldu.",
+  "refs": [
+   [
+    "parthsarthi03/raptor",
+    "https://github.com/parthsarthi03/raptor"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "18-raptor.md"
+ },
+ {
+  "title": "Vektörsüz RAG: PageIndex neden embedding kullanmaz?",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "PageIndex, belgeyi başlık, özet ve sayfa aralıkları taşıyan hiyerarşik bir ağaca dönüştürüp erişimi vektör benzerliği yerine LLM'in ağaç üzerinde akıl yürütmesiyle yapan vektörsüz bir RAG yöntemidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belgenin başlık ve bölüm iskeleti kendi düzeninden çıkarılır.\n2. Omurga LLM düğüm özetlerini yazar ve ağacı iyileştirir, çıktı sayfa aralıkları taşır.\n3. Tree Search: LLM ağaç üzerinde gezinerek ilgili düğümleri ve nihai sayfaları seçer.\n4. Ajan: LLM'in ağaç görüntüleme ve sayfa okuma araçlarıyla dolaşır, keşif sırası ile nihai kanıt sıralaması ayrı tutulur.\n5. Seçilen sayfalar fiziksel sayfa numarasıyla döndürülür, taranmış belgelerde metin OCR/çıkarım katmanından gelir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Belgenin bölüm yapısı güçlüyse ve \"hangi bölümde olabilir?\" sorusu akıl yürütmeyle daraltılabiliyorsa, benzer ama ilgisiz parçaların getirildiği durumlarda.\n- İşe yaramaz: Ağaç tümüyle bağlama sığmıyorsa gezinme sınırı ve özet uzunluğu kaliteyi belirler. Düz metin veya zayıf başlıklı belgelerde ağaç bilgi kaybeder. Taranmış belgelerde açık kaynak yerel sürüm doğrudan çalışmaz, bulut sürümü maliyet ve onay gerektirir. LLM çağrıları yavaş ve pahalıdır."
+   ]
+  ],
+  "result": "PageIndex ağaç erişimi bütün sorularda %68,28, indekslenebilen belgelerde %77,2 düzeyindeydi.",
+  "refs": [
+   [
+    "VectifyAI/PageIndex",
+    "https://github.com/VectifyAI/PageIndex"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "19-pageindex-vektorless-rag.md"
+ },
+ {
+  "title": "Graph RAG: GraphRAG, LightRAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Graph RAG, belgelerden çıkarılan varlık ve ilişkilerden bilgi grafiği kurarak erişimi metin parçasının yanında graf komşulukları ve topluluk özetleri üzerinden de yapan aileye verilen addır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Omurga LLM belge metinlerinden varlık ve ilişki üçlüleri çıkarır, her kayıt kaynak parça ve sayfaya bağlanır.\n2. GraphRAG: Varlık grafiği topluluklara ayrılır ve topluluk raporları üretilir. Yerel aramada sorguya yakın varlıklardan metin birimlerine (text unit), ilişkilere ve topluluk raporlarına gidilir.\n3. LightRAG: Çift düzeyli varlık/ilişki ve metin parçası erişimi kullanılır, hybrid modu local ve global sonuçları birleştirir.\n4. Seçilen kaynak parçalar fiziksel sayfalara çevrilir ve sıralama olarak döndürülür.\n5. Her düğümün kaynak parça → sayfa → PDF hash izi saklanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Varlıklar arası ilişkilerin ve birden fazla bölüme yayılan bağlantıların önemli olduğu sorularda, bütün koleksiyona dair tematik sorularda topluluk özetleri yardımcı olabilir.\n- İşe yaramaz: Graf çıkarımı ve topluluk özetleri indeksleme maliyetini ciddi artırır. Türkçe varlık çıkarımı ve çok parçalı belgelerde gürültü oluşabilir. Grafiğin sonuç üretmesi sayfa erişimiyle karıştırılmamalıdır, kaynak metin birimi izi yoksa sayfa kanıtı doğrulanamaz."
+   ]
+  ],
+  "result": "GraphRAG ve LightRAG yerel uyarlamaları kullanıldı. Sonuçlar bu uygulamaların sınırları içinde yorumlandı.",
+  "refs": [
+   [
+    "microsoft/graphrag",
+    "https://github.com/microsoft/graphrag"
+   ],
+   [
+    "Local Search",
+    "https://microsoft.github.io/graphrag/query/local_search/"
+   ],
+   [
+    "From Local to Global",
+    "https://arxiv.org/abs/2404.16130"
+   ],
+   [
+    "HKUDS/LightRAG",
+    "https://github.com/HKUDS/LightRAG"
+   ]
+  ],
+  "src": "20-graph-rag-graphrag-lightrag.md"
+ },
+ {
+  "title": "Self-RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Self-RAG, modelin erişim gerekip gerekmediğine, getirilen parçaların ilgili ve destekleyici olup olmadığına ve cevabın yararlılığına kendi yansıma adımlarıyla karar verdiği uyarlanabilir bir RAG yaklaşımıdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Retrieve kararı: Model soruyu görüp ek erişim gerekip gerekmediğine karar verir.\n2. IsRelevant: Getirilen her aday sayfa/parça sorguyla ilgili mi diye değerlendirilir, ilgisizler elenir.\n3. IsSupported: Seçilen kanıtın taslak cevabı gerçekten destekleyip desteklemediği denetlenir.\n4. IsUseful: Taslak cevabın yararlılığı puanlanır, gerekirse arama veya üretim yinelenir.\n5. Nihai fiziksel sayfa sıralaması ve iz kaydı döndürülür, tüm çağrılar ortak bütçeye sayılır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Getirilen kanıtın gürültülü olduğu ve cevabın kanıta bağlılığının önemli olduğu durumlarda, gereksiz erişimi atlayarak bazı sorgularda maliyet tasarrufu sağlayabilir.\n- İşe yaramaz: Her yansıma adımı ek LLM çağrısı ve token tüketir, bütçe altında çağrı sayısı hızla tükenebilir. Yanlış \"ilgili\" kararı yanlış kanıtı sürdürür. Orijinal yöntemin eğitilmiş yansıma davranışı olmadan istemli kararlar güvenilirlik kaybeder."
+   ]
+  ],
+  "result": "Öz değerlendirmeli uygulamada 642 cevaplanabilir sorunun 132’si teknik olarak tamamlanamadı.",
+  "refs": [
+   [
+    "AkariAsai/self-rag",
+    "https://github.com/AkariAsai/self-rag"
+   ],
+   [
+    "Self-RAG makalesi",
+    "https://arxiv.org/abs/2310.11511"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "21-self-rag.md"
+ },
+ {
+  "title": "Corrective RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Corrective RAG (CRAG), getirilen kanıtın kalitesini değerlendirip doğru, yanlış veya belirsiz olarak sınıflandıran ve gerektiğinde erişimi düzelten bir yaklaşımdır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Sorguyla ilk erişim yapılır ve aday sayfalar getirilir.\n2. Bir değerlendirici her adayı doğru, yanlış veya belirsiz olarak sınıflandırır.\n3. Doğru: Kanıt parçalara ayrılıp ilgili olanlar yeniden birleştirilerek bağlam kurulur.\n4. Yanlış/Belirsiz: Erişim genişletilir ya da yeniden aranır, orijinal CRAG'de bu adım web aramasıdır.\n5. Düzeltilmiş kanıtla nihai sayfa sıralaması ve cevap üretilir, tüm çağrılar ortak bütçeye sayılır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: İlk erişimin gürültülü olduğu ve yetersiz kanıtı fark edip yeniden aramanın değerli olduğu durumlarda, ret veya ek arama kararını kanıta bağlamak istediğinde.\n- İşe yaramaz: Değerlendirici kendi hatasını üretirse doğru kanıt yanlış diye elenebilir. Ek değerlendirme ve düzeltme çağrıları maliyeti ve gecikmeyi artırır. Kapalı derlemde dış kaynak yoktur, düzeltme yalnız aynı belge içindedir."
+   ]
+  ],
+  "result": "Düzeltici uygulamada 642 cevaplanabilir soruda 120 başarısız erişim kaydedildi.",
+  "refs": [
+   [
+    "HuskyInSalt/CRAG",
+    "https://github.com/HuskyInSalt/CRAG"
+   ],
+   [
+    "Corrective RAG makalesi",
+    "https://arxiv.org/abs/2401.15884"
+   ],
+   [
+    "Meta CRAG benchmark'ı (veri seti)",
+    "https://github.com/facebookresearch/CRAG"
+   ],
+   [
+    "arXiv",
+    "https://arxiv.org/abs/2406.04744"
+   ]
+  ],
+  "src": "22-corrective-rag.md"
+ },
+ {
+  "title": "Agentic RAG ve RAG'in bir araç olarak verilmesi (MCP)",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Agentic RAG, LLM'in erişimi tek adımda değil araç çağrılarıyla, planlama ve yansıma döngüsü içinde kendisinin yürütmesidir, MCP/HTTP sarmalayıcıları ise bu arama yeteneğini ajana standart bir araç olarak sunar."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Arama sistemi search(query, document_id, k) arayüzüyle MCP sunucusu ve HTTP API olarak sarılır.\n2. Ajan, omurga LLM'e verilen araç şemalarını görerek hangi aramayı ne zaman yapacağına karar verir.\n3. Grep ajanı: Yalnız grep(regex) ve read_page(n) araçlarını kullanır, sonuç sayısı, satır ve karakter sınırına uyar.\n4. K1: PageIndex ajanıyla aynı denetleyiciyi ve bütçeyi kullanır, arama aracı Hybrid'dir.\n5. Ajan nihai sayfa sıralamasını verir, ziyaret edilen, sıralanan ve atıf yapılan sayfalar ayrı kaydedilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Tek seferlik aramanın yetmediği, ajanın önce desen arayıp sonra sayfa okuyarak veya aramayı yineleyerek kanıt topladığı durumlarda, RAG'in başka bir uygulamaya araç olarak bağlanmasında.\n- İşe yaramaz: Ajan döngüsü yavaş ve pahalıdır, bütçe tükenirse kısmi liste döner veya hata oluşur. Ajanın keşif sırası nihai kanıt sıralaması değildir. Araç çıktısı sınırlanmazsa bağlam taşar."
+   ]
+  ],
+  "result": "Hybrid ajanı %66,98 erişim sağladı. Araç sayısının etkisi bağımsız olarak ölçülmedi.",
+  "refs": [
+   [
+    "Google Cloud Codelab — Building Agents with RAG",
+    "https://codelabs.developers.google.com/codelabs/production-ready-ai-with-gc/7-advanced-agent-capabilities/building-agents-with-retrieval-augmented-generation?hl=en"
+   ],
+   [
+    "NirDiamant/RAG_Techniques — README",
+    "https://github.com/NirDiamant/RAG_Techniques/blob/main/README.md"
+   ]
+  ],
+  "src": "23-agentic-rag-ve-mcp.md"
+ },
+ {
+  "title": "RAG = ajan hafızası",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "RAG, modelin dışındaki belge koleksiyonundan kanıt getiren grounding katmanıdır, ajan hafızası ise oturumlar arası durum ve deneyim tutan, yazma ve güncelleme döngüsü olan ayrı bir katmandır — ikisi sık karıştırılsa da aynı şey değildir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belge erişimi (RAG): Paylaşılan, değişmeyen bir derlemden sorguya göre kanıt getirilir, kaynak atıfla izlenir.\n2. Hafıza katmanı: Ajanın oturum özetleri, kullanıcı tercihleri veya geçmiş deneyimleri çıkarılıp saklanır.\n3. Hafıza türleri buffer, özet, episodic, semantic, entity/kural gibi başlıklarla ayrılır.\n4. Geri çağırmada hibrit arama veya vektör veritabanı kullanılabilir, ancak yazma, birleştirme ve güncelleme RAG getirmesinden farklıdır.\n5. Bir ajan, RAG'i MCP/HTTP araması olarak çağırabilir, bu bir araç erişimidir, kalıcı hafıza yazımı değildir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Uzun ömürlü bir ajanda geçmiş oturum bilgisini geri çağırmak, kullanıcı tercihlerini korumak veya deneyimden öğrenmek gerektiğinde, belge kanıtı ile hatırlanan durumu ayrı tutmak istediğinde.\n- İşe yaramaz: Ajan hafızasını \"RAG = memory\" diye tek katmana indirgemek yanlıştır. Hafıza güncellenebilir ve kullanıcıya özeldir, belge erişimi statik ve paylaşılan derlem üzerindendir. Hafızaya yanlış bilgi yazılırsa sonraki oturumlarda kalıcı hata yayılır."
+   ]
+  ],
+  "result": "Kalıcı ajan belleği ayrı bir koşul olarak sınanmadı. Kayıtlar tek belgeye yöneltilen bağımsız sorulardan oluşuyor.",
+  "refs": [
+   [
+    "Google Cloud — What is AI agent memory?",
+    "https://cloud.google.com/discover/ai-agent-memory"
+   ],
+   [
+    "Google Cloud — Core concepts of AI agents",
+    "https://cloud.google.com/resources/core-concepts-ai-agents"
+   ],
+   [
+    "Google Cloud Blog — Long-term AI agent memory in AlloyDB and Memorystore",
+    "https://cloud.google.com/blog/products/databases/implementing-long-term-ai-agent-memory-in-alloydb-and-memorystore"
+   ],
+   [
+    "Google Cloud Tech — RAG is not agent memory (YouTube)",
+    "https://www.youtube.com/watch?v=RvJ6UpR2oj8"
+   ]
+  ],
+  "src": "24-rag-ajan-hafizasi.md"
+ },
+ {
+  "title": "Görsel RAG: ColPali, ColQwen2, ColiVara, Gemini Embedding",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Görsel RAG, belge sayfalarını metne çevirmeden doğrudan sayfa görüntüsü üzerinden çok-vektörlü ya da çok kipli gömmelerle arayan ve sayfa sıralayan yaklaşımlardır."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Her PDF sayfası sabit DPI ve piksel sınırıyla görüntüye çevrilir.\n2. ColQwen2/ColPali: Görüntü, görsel-dil modelinin yamalarından çok-vektörlü temsil üretir, sorguyla ColBERT tarzı late-interaction ve MaxSim ile eşleştirilir.\n3. ColiVara: ColQwen2 tabanlı bir servis olarak sayfaları görüntü olarak saklar, arar ve getirir, Docker kurulumunda web, Gotenberg, pgvector ve ayrı ColiVarE gömme servisi bulunur.\n4. Gemini Embedding: Sayfa görüntüsü/metni harici çok kipli gömme modeline gönderilir ve vektör benzerliğiyle sıralanır.\n5. Sayfa skorları fiziksel sayfa numaralarına çevrilir, ortak görüntülü cevap koşulu metinden çözülemeyen görsel sorular için ayrıca hesaplanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Taranmış, tablolu, grafikli veya OCR'ın bozduğu sayfalarda, görsel düzen ve şekil ilişkisi metinden kaybolduğunda.\n- İşe yaramaz: Görüntü çözünürlüğü düşükse veya DPI/piksel sınırı tutarsızsa skorlar değişir. Çok-vektörlü temsiller depolama ve hesaplama maliyetini artırır. ColiVara'nın lisansı (FSL-1.1-Apache-2.0) ticari rakip kullanımı sınırlar, harici API maliyet ve onay gerektirir."
+   ]
+  ],
+  "result": "Tablo ve görsel grubunda Gemini %83,75, Hybrid %76,25 erişim sağladı. ColiVara ölçülemedi.",
+  "refs": [
+   [
+    "illuin-tech/colpali",
+    "https://github.com/illuin-tech/colpali"
+   ],
+   [
+    "tjmlabs/ColiVara",
+    "https://github.com/tjmlabs/ColiVara"
+   ],
+   [
+    "ViDoRe / ColPali makalesi",
+    "https://arxiv.org/abs/2407.01449"
+   ]
+  ],
+  "src": "25-gorsel-rag-colpali-coliwara-gemini.md"
+ },
+ {
+  "title": "Uzun bağlam ve RAG",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Uzun bağlam yaklaşımı, erişim için ayrı bir arama katmanı kullanmadan belgenin tamamını sayfa etiketleriyle modele verip doğrudan sıralama ve cevap ister, RAG ise bağlam penceresini küçük bir kanıt alt kümesiyle sınırlar."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Belgenin tamamı fiziksel sayfa numaralarıyla [Sayfa n] etiketleri kullanılarak modele verilir.\n2. Model, belgeyi okuyup ilgili sayfaları 1 tabanlı, benzersiz ve en fazla 10 sıralı olacak biçimde sıralar.\n3. Bağlamın gerçekten sığdığı doğrulanır, sığmayan belge özetlenmez, kapsam oranı ve uygulanabilirlik açıkça raporlanır.\n4. Sıralamanın ilk beş sayfası ortak cevap aşamasına geçer.\n5. Bağlam ve çağrı maliyetleri diğer sistemlerden ayrı bir referans kategorisinde kaydedilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Belge bağlama sığdığında ve kanıtın farklı sayfalara dağıldığı çoklu kanıt sorularında arama hatasını tamamen ortadan kaldırmak için, güçlü bir referans üst sınır olarak.\n- İşe yaramaz: Belge bağlam penceresini aştığında uygulanamaz veya kapsam düşer. Uzun bağlamda model ilk/orta/son konum yanlılığı gösterebilir, gecikme ve token maliyeti yüksektir. Küçük belgelerde bile arama tabanlı RAG'den her zaman daha doğru olacağı garanti değildir."
+   ]
+  ],
+  "result": "675 test sorusunun 75’i tam bağlama sığdı. Cevaplanabilir 46 soru hakem tarafından puanlanabildi.",
+  "refs": [
+   [
+    "Qwen/Qwen3.5-9B model kartı",
+    "https://huggingface.co/Qwen/Qwen3.5-9B"
+   ],
+   [
+    "vLLM tarifi — Qwen/Qwen3.5-9B",
+    "https://recipes.vllm.ai/Qwen/Qwen3.5-9B"
+   ],
+   [
+    "XL-DocBench",
+    "https://officeintelligence.github.io/xl-docbench/"
+   ]
+  ],
+  "src": "26-uzun-baglam-ve-rag.md"
+ },
+ {
+  "title": "Bir RAG sistemi nasıl değerlendirilir?",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "RAG değerlendirmesi, erişim kalitesini, cevap doğruluğunu ve kanıta bağlılığı, hataları ve maliyeti birbirinden ayrı ölçüp belirsizlikle birlikte raporlama işidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. Görev ve etiket: Belgesi bilinen sorular için zorunlu kanıt grupları ve her grubun alternatif sayfa kümeleri tanımlanır, cevapsız sorular ayrı tutulur.\n2. Erişim metrikleri: İlk k sayfada bir alternatifin tamamı bulunursa grup karşılanır. Birincil ölçüt soru ortalamalı Recall@5'tir, Recall@1/10, Complete@5/10, RR@10 ve grup duyarlı nDCG@10 eklenir.\n3. Cevap değerlendirmesi: İlk beş benzersiz sayfa ortak şablonla bir cevap modeline verilir, hakem zorunlu iddialara göre tam/kısmi/yanlış ve sağlanan kanıta göre dayanaklılık puanlar. Doğru ret, yanlış ret, kapsam ve teknik hata ayrı raporlanır.\n4. İstatistik: Aynı çekilişleri kullanan eşleştirilmiş bootstrap ile %95 güven aralığı, işaret çevirme/permütasyon ve Holm düzeltmesi uygulanır, anlamsız fark eşdeğerlik sayılmaz.\n5. Maliyet ve kararlılık: İndeks, sorgu, cevap ve hakem maliyetleri ayrılır, p50/p95 gecikme, soğuk/sıcak önbellek ve LLM'li sistemlerde 100 soruluk iki ek yürütme raporlanır."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Yöntem seçimini kanıta bağlamak, erişim hatası ile cevap hatasını ayırmak ve ölçek/maliyet dengesini kurmak gerektiğinde.\n- İşe yaramaz: Yalnız genel bir \"başarı yüzdesi\" raporlamak yanıltıcıdır. Küçük örneklemde veya tek belgede güçlü üstünlük iddiası kurulamaz, sentetik sorular ve tek hakem sonuçları insan doğrulaması yerine geçmez. Pasaj düzeyi qrels, alternatifli kanıt yapısını kaybeder."
+   ]
+  ],
+  "result": "Çok sayfalı bir grupta tüm zorunlu sayfalar gelmeden grup tamamlanmaz. Bu ayrım erişimle hakem puanının farklılaşmasını açıklayabilir.",
+  "refs": [
+   [
+    "RAGTurk",
+    "https://arxiv.org/abs/2602.03652"
+   ],
+   [
+    "OCRTurk",
+    "https://arxiv.org/abs/2602.03693"
+   ],
+   [
+    "Turkish RAG Benchmark",
+    "https://github.com/Turkish-RAG-Benchmark/turkish-rag-benchmark"
+   ],
+   [
+    "BEIR",
+    "https://arxiv.org/abs/2104.08663"
+   ],
+   [
+    "MTEB",
+    "https://arxiv.org/abs/2210.07316"
+   ],
+   [
+    "ViDoRe",
+    "https://arxiv.org/abs/2407.01449"
+   ],
+   [
+    "MultiHop-RAG",
+    "https://arxiv.org/abs/2401.15391"
+   ],
+   [
+    "Synthetic Test Collections for Retrieval Evaluation",
+    "https://arxiv.org/abs/2405.07767"
+   ]
+  ],
+  "src": "27-rag-sistemi-nasil-degerlendirilir.md"
+ },
+ {
+  "title": "Üretim tarzı RAG mimarisi (MinIO, Tika, OpenSearch, Qdrant örneği)",
+  "blocks": [
+   [
+    "Tek cümlelik tanım",
+    "Üretim tarzı RAG mimarisi, belge depolama, çıkarım, dizinleme ve aramayı ayrı servisler olarak docker compose içinde çalıştıran örnek bir dağıtım düzenidir."
+   ],
+   [
+    "Nasıl çalışır",
+    "1. PDF'ler S3 uyumlu nesne deposu MinIO'ya yüklenir.\n2. Tika servisi belgelerden sayfa metnini ve metadata'yı çıkarır, metinsiz sayfalar OCR katmanından geçirilir.\n3. Çıkarılan metin parçalanır ve E5 ile vektörleştirilir.\n4. OpenSearch sözcüksel (BM25 + k-NN) dizini, Qdrant vektör dizinini barındırır.\n5. Sorgu, OpenSearch ve Qdrant sonuçlarını RRF ile birleştirip sayfa sıralaması döndürür, aynı arama katmanı MCP/HTTP aracı olarak da sunulabilir."
+   ],
+   [
+    "Ne zaman işe yarar, ne zaman yaramaz",
+    "- İşe yarar: Küçük bir demo veya tek düğümlü kurulumda bileşenleri gerçek servis sınırlarıyla göstermek ve denemek için, yöntemlerin aynı arama arayüzü altında toplanmasında.\n- İşe yaramaz: Üretimde tek düğüm tek hata noktasıdır, servis sayısı arttıkça yapılandırma, yedekleme, güvenlik ve gözlemlenebilirlik yükü büyür. Bu örnek, benchmark'ta ölçülen sistemlerin yerine geçmez ve performans sonucu olarak okunmamalıdır."
+   ]
+  ],
+  "result": "Gerçek üretim trafiğine ilişkin bir yük deneyi yapılmadı. Kaynak maliyetleri için yalnız doğrulanabilen kullanım kayıtları sunuldu.",
+  "refs": [
+   [
+    "Apache Tika",
+    "https://github.com/apache/tika"
+   ],
+   [
+    "DocBenchTR ilgili çalışmalar — Resmî Gazete hybrid RAG",
+    "https://www.mdpi.com/2076-3417/16/21/10554"
+   ]
+  ],
+  "src": "28-uretim-tarzi-rag-mimarisi.md"
+ }
+]
