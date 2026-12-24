@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use DocBenchTR, please cite it as below."
+title: "DocBenchTR: A RAG Benchmark for Long Turkish Documents"
+type: software
+authors:
+  - family-names: "Altınöz"
+    given-names: "Ümit"
+year: 2026
+date-released: "2026-12-24"
+license: MIT
+url: "https://umitaltinozzz.github.io/docbenchtr/"
+repository-code: "https://github.com/umitaltinozzz/docbenchtr"
+keywords: [rag, retrieval-augmented-generation, benchmark, turkish-nlp, information-retrieval, hybrid-search, graphrag, pageindex]
