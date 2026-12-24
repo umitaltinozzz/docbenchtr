@@ -12,3 +12,18 @@ models/
 *.onnx
 /.task-prompt.md
 /.run3/
+
+# Generated website (built by site/yap.py)
+/site/*.html
+/site/yontem/
+/site/rehber/
+/site/indir/
+/site/sitemap.xml
+/site/varlik/veri.js
+
+# Local caches and private benchmark data
+/.mpl/
+/data/v1/raw/
+/data/v1/pages/
+/data/v1/releases/
+*.env
