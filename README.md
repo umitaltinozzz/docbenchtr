@@ -91,7 +91,7 @@ Every method has its own page with an animated diagram, its score by question ty
 
 Test questions and answer labels are not published, so the test set stays usable. Source documents are listed with links and SHA-256 hashes in [`sources.json`](data/v1/sources.json).
 
-**Keep in mind:** 20 documents is a limited sample, the methods were told which document to search, and results hold for these models and settings. See [limitations](docs/methodology.md#limitations).
+**Keep in mind:** 20 documents is a limited sample, the methods were told which document to search, and results hold for these models and settings. See [limitations](docs/methodology.md#limitations) and the [known problems and roadmap](ROADMAP.md).
 
 ## Quick start
 

@@ -82,7 +82,7 @@ Her yöntemin hareketli şeması, soru türüne ve alana göre sonucu ve özgün
 
 Test soruları ve cevap etiketleri yayınlanmıyor. Belgelerin bağlantıları ve SHA-256 özetleri [`sources.json`](data/v1/sources.json) dosyasında.
 
-**Unutma:** 20 belge sınırlı bir örnek, yöntemlere hangi belgede arayacakları söylendi ve sonuçlar bu modeller ile ayarlar için geçerli.
+**Unutma:** 20 belge sınırlı bir örnek, yöntemlere hangi belgede arayacakları söylendi ve sonuçlar bu modeller ile ayarlar için geçerli. [Bildiğimiz sorunlar ve yol haritası](https://umitaltinozzz.github.io/docbenchtr/yol-haritasi.html).
 
 Kurulum ve klasör yapısı [İngilizce README](README.md#quick-start) içinde. Hata bulduysan ya da yöntem önermek istiyorsan [konu aç](https://github.com/umitaltinozzz/docbenchtr/issues). İşine yaradıysa yıldız vermen projenin bulunmasına yardım eder.
 
