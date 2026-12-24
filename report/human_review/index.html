@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocBenchTR — İnsan Denetimi İnceleme Ekranı (Ümit)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5c6b7a;
+    --line: #d8e0e8;
+    --accent: #1f5fbf;
+    --accept: #1d7a46;
+    --reject: #b3261e;
+    --edit: #8a5300;
+    --warn-bg: #fff4d6;
+    --lock-bg: #eef6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.45;
+  }
+  header {
+    background: #10243c;
+    color: #fff;
+    padding: 16px 22px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 20px; }
+  header p { margin: 0; font-size: 13px; color: #d6e2f0; }
+  .awaiting-banner {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--warn-bg);
+    color: #5a3b00;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 18px 40px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .toolbar label { font-size: 13px; color: var(--muted); }
+  button, select, input, textarea {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 11px;
+  }
+  button:hover:not(:disabled) { background: #eef3f8; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .primary:hover:not(:disabled) { background: #174b99; }
+  .progress-wrap { flex: 1 1 240px; min-width: 220px; }
+  .progress-track {
+    height: 10px;
+    background: #e4ebf2;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-fill { height: 100%; width: 0; background: var(--accept); transition: width .15s ease; }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 16px; }
+  .question-card { border-left: 5px solid var(--accent); }
+  .question-text {
+    font-size: 20px;
+    font-weight: 600;
+    white-space: pre-wrap;
+    margin: 8px 0 12px;
+  }
+  .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+  .decision-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .decision-btn { font-weight: 700; padding: 11px 16px; border-width: 2px; }
+  .decision-btn.selected.accept { border-color: var(--accept); background: #e6f4ea; color: var(--accept); }
+  .decision-btn.selected.reject { border-color: var(--reject); background: #fdeceb; color: var(--reject); }
+  .decision-btn.selected.edit { border-color: var(--edit); background: #fff1d6; color: var(--edit); }
+  .field-row { margin: 10px 0; }
+  .field-row > label, .field-title { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .radio-row { display: flex; gap: 16px; align-items: center; }
+  textarea { width: 100%; min-height: 68px; resize: vertical; }
+  select, input[type="text"] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  .evidence-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip {
+    background: #e7effa;
+    border: 1px solid #b8cde9;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+  .inline-note { font-size: 12px; color: var(--muted); }
+  .validation { color: var(--reject); font-weight: 600; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  .locked-box {
+    background: var(--lock-bg);
+    border: 1px solid #b8cde9;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .post-panel { display: none; margin-top: 12px; }
+  .post-panel.visible { display: block; }
+  .discrepancy { font-weight: 700; padding: 9px 11px; border-radius: 6px; margin-bottom: 8px; }
+  .discrepancy.match { background: #e6f4ea; color: #145c33; }
+  .discrepancy.mismatch { background: #fdeceb; color: #8c1d18; }
+  .discrepancy.neutral { background: #eef1f4; color: #374151; }
+  pre {
+    background: #f7f9fb;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px;
+    overflow: auto;
+    max-height: 300px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .page-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .page-nav input[type="number"] { width: 76px; padding: 5px 6px; }
+  .page-text {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fbfcfd;
+    padding: 12px;
+    white-space: pre-wrap;
+    min-height: 220px;
+    max-height: 420px;
+    overflow: auto;
+    font-size: 14px;
+  }
+  .page-list {
+    max-height: 260px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+  .page-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 7px 9px;
+    font-size: 12px;
+    background: #fff;
+  }
+  .page-item:hover { background: #eef3f8; }
+  .page-item.active { background: #e7effa; font-weight: 600; }
+  .page-item .page-no { color: var(--accent); margin-right: 6px; }
+  .page-item .ev-badge { color: var(--accept); font-weight: 700; margin-left: 6px; }
+  .page-image-wrap { margin-top: 10px; }
+  .page-image-wrap img {
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .image-path { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 4px; }
+  .status-line { font-size: 12px; color: var(--muted); }
+  .hidden { display: none !important; }
+  footer { font-size: 12px; color: var(--muted); padding: 0 18px 24px; text-align: center; }
+  .json-error { color: var(--reject); font-weight: 600; margin-top: 8px; }
+  .legend { font-size: 12px; color: var(--muted); }
+
+  .helper-box { background: #f3f8ff; border: 1px solid #c9dcf5; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+  .helper-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .helper-note { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .helper-item { display: block; width: 100%; text-align: left; margin: 3px 0; font-size: 13px; }
+  .helper-item.active { border-color: var(--accent); background: #e6efff; }
+  .helper-terms { color: var(--muted); font-size: 12px; }
+  #pageText mark { background: #ffe27a; padding: 0 1px; border-radius: 2px; }
+
+  .pdf-frame-wrap { margin: 10px 0; }
+  .pdf-frame-wrap iframe { width: 100%; height: 82vh; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .pdf-frame-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DocBenchTR v1 — İnsan Denetimi İnceleme Ekranı</h1>
+  <p>Ö9 / ANOTASYON-KILAVUZU §6.2 · Kör inceleme: önce yalnız soru ve belge sayfaları gösterilir.</p>
+  <div class="awaiting-banner">
+    Bu ekran Ümit'in gerçek insan kararlarını bekleyen bir inceleme arayüzüdür. Kararlar otomatik doldurulmaz;
+    onaylanan her karar <code>decided_by = "human:Umit"</code> ile kaydedilir ve <code>human_audit</code> alanı
+    gerçek insan kararı gelene kadar <code>null</code> kalır. Veri seti insan kararları tamamlanmadan dondurulmaz.
+  </div>
+</header>
+
+<main>
+  <section class="toolbar">
+    <div>
+      <label for="packetFile">Paket JSON yükle:</label>
+      <input id="packetFile" type="file" accept=".json,application/json">
+    </div>
+    <div class="progress-wrap">
+      <div class="status-line">
+        <span id="progressText">Paket yüklenmedi</span>
+        <span id="saveStatus"></span>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+    <button id="exportBtn" type="button" disabled>Kararları dışa aktar (Export decisions JSON)</button>
+    <button id="clearBtn" type="button" title="Yalnız bu tarayıcıdaki yerel otomatik kaydı temizler">Yerel kaydı temizle</button>
+  </section>
+  <div id="loadError" class="json-error" role="alert"></div>
+
+  <section id="emptyState" class="card">
+    <h2>İnceleme paketini yükleyin</h2>
+    <p>
+      <code>build_blind_review_packet()</code> ile üretilen JSON paketini yukarıdaki dosya girişiyle yükleyin
+      ya da HTML içine <code>window.REVIEW_PACKET</code> olarak gömün. Paket yalnız soru metni, belge kimliği,
+      aranabilir sayfa metinleri ve isteğe bağlı sayfa görselleri içeren kör (public) bölümü gösterir.
+      Ajan önerisi, tabaka ve hakem kaydı karar kilitlenene kadar gizli tutulur.
+    </p>
+    <p class="legend">
+      Kısayollar: <strong>A</strong> = Kabul (Accept), <strong>R</strong> = Ret (Reject), <strong>E</strong> = Düzelt (Edit).
+      Sayfa gezinme: sol/sağ ok veya Sayfa Önceki/Sonraki. Not alanına yazarken kısayollar devre dışıdır.
+    </p>
+  </section>
+
+  <section id="reviewArea" class="hidden">
+    <div class="layout">
+      <div>
+        <div class="card question-card">
+          <div class="meta">
+            <span id="itemCounter"></span>
+            <span id="itemQuestionId"></span>
+            <span id="itemDocumentId"></span>
+            <span id="itemField"></span>
+            <span id="itemLockBadge"></span>
+          </div>
+          <h2>Soru</h2>
+          <div id="questionText" class="question-text"></div>
+          <div class="field-row">
+            <span class="field-title">Karar (Decision) — A / R / E</span>
+            <div class="decision-row" role="group" aria-label="Karar">
+              <button id="btnAccept" type="button" class="decision-btn accept" data-decision="accept">Kabul (A) · Accept</button>
+              <button id="btnReject" type="button" class="decision-btn reject" data-decision="reject">Ret (R) · Reject</button>
+              <button id="btnEdit" type="button" class="decision-btn edit" data-decision="edit">Düzelt (E) · Edit</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span class="field-title">Cevaplanabilir mi? (Answerable)</span>
+            <div class="radio-row">
+              <label><input id="answerableYes" type="radio" name="answerable" value="true"> Evet</label>
+              <label><input id="answerableNo" type="radio" name="answerable" value="false"> Hayır</label>
+            </div>
+          </div>
+          <div class="field-row">
+            <span class="field-title">Kanıt sayfaları (Evidence pages)</span>
+            <input id="evidenceInput" type="text" placeholder="Örn: 3, 12, 45" aria-label="Kanıt sayfaları">
+            <div id="evidenceChips" class="evidence-chips"></div>
+            <div class="inline-note">
+              Sayfa numarasına tıklayıp <em>Bu sayfayı kanıta ekle/çıkar</em> ile de düzenleyebilirsiniz.
+              Kanıt sayfası olmayan cevapsız sorularda boş bırakın.
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="sufficiencySelect">Kanıt yeterliliği (Evidence sufficiency)</label>
+            <select id="sufficiencySelect">
+              <option value="">— Seçiniz —</option>
+              <option value="sufficient">Yeterli (sufficient)</option>
+              <option value="partial">Kısmen yeterli (partial)</option>
+              <option value="insufficient">Yetersiz (insufficient)</option>
+              <option value="not_applicable">Uygulanamaz / cevapsız (not_applicable)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="noteInput">Not (opsiyonel)</label>
+            <textarea id="noteInput" placeholder="Kısa gerekçe veya düzeltme notu..."></textarea>
+          </div>
+          <div id="validationMessage" class="validation" role="alert"></div>
+          <div class="decision-row">
+            <button id="saveBtn" type="button" class="primary">Kilitle ve kaydet (Save &amp; continue)</button>
+            <button id="prevBtn" type="button">← Önceki</button>
+            <button id="nextBtn" type="button">Sonraki →</button>
+          </div>
+          <div id="lockedNotice" class="locked-box hidden"></div>
+          <div id="postDecisionPanel" class="post-panel" aria-live="polite">
+            <h2>Karar kilitlendi — kilit sonrası bilgiler</h2>
+            <div id="discrepancyBox" class="discrepancy neutral"></div>
+            <div id="postDecisionMeta" class="meta"></div>
+            <pre id="postDecisionJson"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Belge sayfaları (PDF metni)</h2>
+          <div id="helperBox" class="helper-box">
+            <div class="helper-title">Arama yardımcısı · en olası 5 sayfa</div>
+            <div class="helper-note">Yalnız soru sözcüklerine göre hesaplanır (BM25). Ajan önerisi kullanılmaz; sarı işaretler soru sözcükleridir.</div>
+            <div id="helperList"></div>
+          </div>
+          <div class="page-nav">
+            <button id="pagePrevBtn" type="button">← Önceki sayfa</button>
+            <label for="pageJumpInput">Sayfa</label>
+            <input id="pageJumpInput" type="number" min="1" value="1">
+            <span id="pageCountLabel"></span>
+            <button id="pageNextBtn" type="button">Sonraki sayfa →</button>
+          </div>
+          <div id="pdfFrameWrap" class="pdf-frame-wrap hidden">
+            <div class="pdf-frame-bar">
+              <span id="pdfFrameLabel">Gerçek PDF sayfası</span>
+              <a id="pdfFrameLink" target="_blank" rel="noopener">Yeni sekmede aç</a>
+            </div>
+            <div id="pdfFrameHolder"></div>
+          </div>
+          <div class="field-row">
+            <label for="pageSearchInput">Sayfalarda ara:</label>
+            <input id="pageSearchInput" type="text" placeholder="Aranacak sözcük..." style="width:100%">
+          </div>
+          <div id="pageSearchSummary" class="status-line"></div>
+          <div id="pageList" class="page-list" role="listbox" aria-label="Belge sayfaları"></div>
+          <div class="pdftotext-label status-line" id="currentPageLabel" style="margin-top:10px"></div>
+          <div id="pageText" class="page-text"></div>
+          <div style="margin-top:8px">
+            <button id="toggleEvidencePageBtn" type="button">Bu sayfayı kanıta ekle</button>
+          </div>
+          <div id="pageImageWrap" class="page-image-wrap hidden">
+            <div class="field-title">Sayfa görseli</div>
+            <img id="pageImage" alt="Belge sayfa görseli">
+            <div id="imagePath" class="image-path"></div>
+          </div>
+          <div id="pageImageNote" class="status-line"></div>
+        </div>
+        <div class="card">
+          <h2>İnceleme notları</h2>
+          <p class="legend">
+            Karar kilitlenmeden önce ajan önerisi, tabaka ve hakem kaydı gösterilmez. Kaydettiğinizde karar
+            localStorage'a otomatik yazılır; işiniz bitince <strong>Kararları dışa aktar</strong> ile JSON indirin.
+            En geç 60 dakikada bir ara verin.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  DocBenchTR v1 · Kör insan denetimi arayüzü · Kararlar yalnız Ümit'in gerçek incelemesiyle kaydedilir.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var REVIEWER_ID = "human:Umit";
+  var STORAGE_KEY = "docbenchtr.human_review.v1";
+  var DECISIONS = ["accept", "edit", "reject"];
+  var SUFFICIENCY_VALUES = ["sufficient", "partial", "insufficient", "not_applicable"];
+  var DECISION_LABELS = {
+    accept: "Kabul (accept)",
+    edit: "Düzelt (edit)",
+    reject: "Ret (reject)"
+  };
+
+  var packet = null;
+  var decisions = {};
+  var drafts = {};
+  var currentIndex = 0;
+  var currentPage = 1;
+  var pageSearch = "";
+  var selectedDecision = null;
+  var evidencePages = new Set();
+  var lastSaveText = "";
+
+  function el(id) { return document.getElementById(id); }
+
+  // Escape untrusted text before any HTML interpolation (question/page text must never execute).
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function currentItem() {
+    if (!packet || !packet.items || !packet.items.length) return null;
+    return packet.items[currentIndex] || null;
+  }
+
+  function itemLocked(item) {
+    return !!(item && decisions[item.item_id]);
+  }
+
+  function persist() {
+    try {
+      var payload = {
+        schema_version: "docbenchtr-human-review-local-v1",
+        decisions: decisions,
+        drafts: drafts,
+        currentIndex: currentIndex,
+        updated_at: new Date().toISOString()
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      lastSaveText = " · Otomatik kayıt: " + new Date().toLocaleTimeString("tr-TR");
+    } catch (error) {
+      lastSaveText = " · Otomatik kayıt hatası: " + String(error && error.message ? error.message : error);
+    }
+    el("saveStatus").textContent = lastSaveText;
+  }
+
+  function restoreLocal() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        decisions = saved.decisions && typeof saved.decisions === "object" ? saved.decisions : {};
+        drafts = saved.drafts && typeof saved.drafts === "object" ? saved.drafts : {};
+        if (typeof saved.currentIndex === "number") currentIndex = saved.currentIndex;
+      }
+    } catch (error) {
+      decisions = {};
+      drafts = {};
+      currentIndex = 0;
+    }
+  }
+
+  function loadPacket(candidate) {
+    try {
+      if (!candidate || typeof candidate !== "object" || !Array.isArray(candidate.items)) {
+        throw new Error("Paket kökünde 'items' dizisi bulunamadı.");
+      }
+        if (!candidate.items.length) throw new Error("Paket boş.");
+        var ids = new Set();
+        candidate.items.forEach(function (item, index) {
+        if (!item || typeof item !== "object" || !item.public || !item.item_id) {
+          throw new Error("Paket öğesi " + (index + 1) + " geçersiz: public ve item_id gerekli.");
+        }
+          if (ids.has(item.item_id)) throw new Error("Paket içinde aynı soru kimliği tekrarlanıyor.");
+          ids.add(item.item_id);
+        });
+        packet = candidate;
+      if (currentIndex >= packet.items.length) currentIndex = Math.max(0, packet.items.length - 1);
+      el("loadError").textContent = "";
+      el("emptyState").classList.add("hidden");
+      el("reviewArea").classList.remove("hidden");
+      el("exportBtn").disabled = false;
+      loadCurrentItem();
+    } catch (error) {
+      el("loadError").textContent = "Paket yüklenemedi: " + String(error && error.message ? error.message : error);
+    }
+  }
+
+  function loadCurrentItem() {
+    var item = currentItem();
+    if (!item) return;
+    var publicData = item.public || {};
+    var lockedDecision = decisions[item.item_id] || null;
+    selectedDecision = null;
+    evidencePages = new Set();
+    el("validationMessage").textContent = "";
+
+    if (lockedDecision) {
+      selectedDecision = lockedDecision.decision;
+      evidencePages = new Set((lockedDecision.evidence_pages || []).map(Number));
+    } else {
+      var draft = drafts[item.item_id] || {};
+      selectedDecision = draft.decision || null;
+      evidencePages = new Set((draft.evidence_pages || []).map(Number));
+    }
+
+    el("itemCounter").textContent = "Öğe " + (currentIndex + 1) + " / " + packet.items.length;
+    el("itemQuestionId").textContent = "question_id: " + (publicData.question_id || item.item_id);
+    el("itemDocumentId").textContent = "document_id: " + (publicData.document_id || "");
+    el("itemField").textContent = publicData.field ? "alan: " + publicData.field : "";
+    el("itemLockBadge").textContent = lockedDecision ? "KİLİTLİ" : "KARAR BEKLİYOR";
+    el("questionText").textContent = publicData.question || "";
+
+    el("answerableYes").checked = !!lockedDecision ? lockedDecision.answerable === true : (drafts[item.item_id] || {}).answerable === true;
+    el("answerableNo").checked = !!lockedDecision ? lockedDecision.answerable === false : (drafts[item.item_id] || {}).answerable === false;
+    el("sufficiencySelect").value = lockedDecision ? (lockedDecision.evidence_sufficiency || "") : ((drafts[item.item_id] || {}).evidence_sufficiency || "");
+    el("noteInput").value = lockedDecision ? (lockedDecision.note || "") : ((drafts[item.item_id] || {}).note || "");
+    syncEvidenceInput();
+    renderDecisionButtons();
+    setFormDisabled(!!lockedDecision);
+
+    el("pageSearchInput").value = pageSearch;
+    el("pageSearchSummary").textContent = "";
+    currentPage = pickInitialPage(publicData, evidencePages);
+    renderPages();
+    renderLockedState(item, lockedDecision);
+    updateProgress();
+    updateNavButtons();
+  }
+
+  function pickInitialPage(publicData, evSet) {
+    var pages = publicData.pages || [];
+    if (evSet && evSet.size) {
+      var first = Math.min.apply(null, Array.from(evSet));
+      if (first >= 1) return first;
+    }
+    return 1;
+  }
+
+  function setFormDisabled(locked) {
+    el("saveBtn").disabled = locked;
+    el("saveBtn").textContent = locked ? "Karar kilitli" : "Kilitle ve kaydet (Save & continue)";
+    ["btnAccept", "btnReject", "btnEdit"].forEach(function (id) { el(id).disabled = locked; });
+    el("answerableYes").disabled = locked;
+    el("answerableNo").disabled = locked;
+    el("evidenceInput").disabled = locked;
+    el("sufficiencySelect").disabled = locked;
+    el("noteInput").disabled = locked;
+    el("toggleEvidencePageBtn").disabled = locked;
+  }
+
+  function renderDecisionButtons() {
+    [["btnAccept", "accept"], ["btnReject", "reject"], ["btnEdit", "edit"]].forEach(function (pair) {
+      var button = el(pair[0]);
+      button.classList.toggle("selected", selectedDecision === pair[1]);
+      button.setAttribute("aria-pressed", selectedDecision === pair[1] ? "true" : "false");
+    });
+  }
+
+  function parsePageList(value) {
+    var seen = new Set();
+    var total = pageTotal();
+    String(value || "").split(/[\s,;]+/).forEach(function (part) {
+      if (!part) return;
+      var parsed = Number(part);
+      if (!/^\d+$/.test(part) || !Number.isSafeInteger(parsed) || parsed < 1 || (total && parsed > total)) {
+        throw new Error("Geçersiz kanıt sayfası (" + part + "). Sayfaları virgülle ayırın.");
+      }
+      seen.add(parsed);
+    });
+    return Array.from(seen).sort(function (a, b) { return a - b; });
+  }
+
+  function syncEvidenceInput() {
+    el("evidenceInput").value = Array.from(evidencePages).sort(function (a, b) { return a - b; }).join(", ");
+    renderEvidenceChips();
+    updateToggleEvidenceButton();
+  }
+
+  function renderEvidenceChips() {
+    var container = el("evidenceChips");
+    container.innerHTML = "";
+    Array.from(evidencePages).sort(function (a, b) { return a - b; }).forEach(function (page) {
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = "s. " + page;
+      container.appendChild(chip);
+    });
+  }
+
+  function updateToggleEvidenceButton() {
+    var item = currentItem();
+    if (!item) return;
+    if (itemLocked(item)) {
+      el("toggleEvidencePageBtn").disabled = true;
+      el("toggleEvidencePageBtn").textContent = "Kanıt düzenleme kilitli";
+      return;
+    }
+    el("toggleEvidencePageBtn").disabled = false;
+    if (evidencePages.has(currentPage)) {
+      el("toggleEvidencePageBtn").textContent = "Bu sayfayı kanıttan çıkar (s. " + currentPage + ")";
+    } else {
+      el("toggleEvidencePageBtn").textContent = "Bu sayfayı kanıta ekle (s. " + currentPage + ")";
+    }
+  }
+
+  function updateProgress() {
+    if (!packet) return;
+    var total = packet.items.length;
+    var done = packet.items.filter(function (item) { return !!decisions[item.item_id]; }).length;
+    var percent = total ? Math.round((done / total) * 100) : 0;
+    el("progressText").textContent = "İlerleme: " + done + " / " + total + " karar kilitli (%" + percent + ")";
+    el("progressFill").style.width = percent + "%";
+  }
+
+  function updateNavButtons() {
+    if (!packet) return;
+    el("prevBtn").disabled = currentIndex <= 0;
+    var atEnd = currentIndex >= packet.items.length - 1;
+    var nextButton = el("nextBtn");
+    nextButton.textContent = atEnd ? "İnceleme sonu" : "Sonraki →";
+    nextButton.disabled = atEnd;
+  }
+
+  function draftSnapshot() {
+    var item = currentItem();
+    if (!item || itemLocked(item)) return;
+    var answerable = null;
+    if (el("answerableYes").checked) answerable = true;
+    if (el("answerableNo").checked) answerable = false;
+    drafts[item.item_id] = {
+      decision: selectedDecision,
+      answerable: answerable,
+      evidence_pages: Array.from(evidencePages).sort(function (a, b) { return a - b; }),
+      evidence_sufficiency: el("sufficiencySelect").value,
+      note: el("noteInput").value
+    };
+    persist();
+  }
+
+  function setDecision(decision) {
+    var item = currentItem();
+    if (!item || itemLocked(item)) return;
+    if (DECISIONS.indexOf(decision) === -1) return;
+    selectedDecision = decision;
+    renderDecisionButtons();
+    el("validationMessage").textContent = "";
+    draftSnapshot();
+  }
+
+  function validateBeforeLock() {
+    try {
+      evidencePages = new Set(parsePageList(el("evidenceInput").value));
+    } catch (error) { return error.message; }
+    var answerable = null;
+    if (el("answerableYes").checked) answerable = true;
+    if (el("answerableNo").checked) answerable = false;
+    if (!selectedDecision) return "Lütfen bir karar seçin (A = Kabul, R = Ret, E = Düzelt).";
+    if (answerable === null) return "Lütfen cevaplanabilirlik alanını doldurun (Evet/Hayır).";
+    if (!el("sufficiencySelect").value || SUFFICIENCY_VALUES.indexOf(el("sufficiencySelect").value) === -1) {
+      return "Lütfen kanıt yeterliliğini seçin.";
+    }
+    if (answerable === true && evidencePages.size === 0) {
+      return "Cevaplanabilir sorularda en az bir kanıt sayfası girin veya sayfa listesinden ekleyin.";
+    }
+    if (answerable === false && evidencePages.size > 0) {
+      return "Cevapsız soruda destekleyici sayfa bırakmayın. Yakın sonuçları not alanına yazın.";
+    }
+    return "";
+  }
+
+  function saveAndLock() {
+    var item = currentItem();
+    if (!item) return;
+    if (itemLocked(item)) {
+      goNext();
+      return;
+    }
+    var validation = validateBeforeLock();
+    if (validation) {
+      el("validationMessage").textContent = validation;
+      return;
+    }
+    var answerable = el("answerableYes").checked === true;
+    var timestamp = new Date().toISOString();
+    var post = item.post_decision || {};
+    var proposal = post.agent_proposal || {};
+    var decisionRecord = {
+      packet_item_id: item.item_id,
+      item_id: item.item_id,
+      question_id: item.public.question_id,
+      decision: selectedDecision,
+      answerable: answerable,
+      evidence_pages: Array.from(evidencePages).sort(function (a, b) { return a - b; }),
+      evidence_sufficiency: el("sufficiencySelect").value,
+      note: el("noteInput").value || "",
+      decided_by: REVIEWER_ID,
+      decided_at: timestamp,
+      timestamp: timestamp,
+      is_human_review: true,
+      source: "human_review_screen",
+      agent_labels_mutated: false,
+      stratum: post.stratum == null ? null : post.stratum,
+      agent_decision: proposal.decision == null ? null : proposal.decision,
+      human_audit: {
+        packet_item_id: item.item_id,
+        question_id: item.public.question_id,
+        decision: selectedDecision,
+        answerable: answerable,
+        evidence_pages: Array.from(evidencePages).sort(function (a, b) { return a - b; }),
+        evidence_sufficiency: el("sufficiencySelect").value,
+        note: el("noteInput").value || "",
+        decided_by: REVIEWER_ID,
+        decided_at: timestamp
+      }
+    };
+    decisions[item.item_id] = decisionRecord;
+    delete drafts[item.item_id];
+    el("validationMessage").textContent = "";
+    persist();
+    renderDecisionButtons();
+    setFormDisabled(true);
+    renderLockedState(item, decisionRecord);
+    updateProgress();
+    lastSaveText = " · Karar kilitlendi: " + new Date().toLocaleTimeString("tr-TR");
+    el("saveStatus").textContent = lastSaveText;
+  }
+
+  function renderLockedState(item, lockedDecision) {
+    var lockedNotice = el("lockedNotice");
+    var panel = el("postDecisionPanel");
+    if (!lockedDecision) {
+      lockedNotice.classList.add("hidden");
+      lockedNotice.textContent = "";
+      panel.classList.remove("visible");
+      el("discrepancyBox").textContent = "";
+      el("discrepancyBox").className = "discrepancy neutral";
+      el("postDecisionMeta").textContent = "";
+      el("postDecisionJson").textContent = "";
+      return;
+    }
+    lockedNotice.classList.remove("hidden");
+    lockedNotice.textContent =
+      "Karar kilitlendi: " + DECISION_LABELS[lockedDecision.decision] +
+      " · decided_by=" + lockedDecision.decided_by +
+      " · " + lockedDecision.decided_at +
+      ". Karar kilitlendiği için ajan önerisi ve tabaka bilgisi aşağıda gösteriliyor.";
+
+    var post = item.post_decision || {};
+    var proposal = post.agent_proposal || {};
+    var agentDecision = proposal.decision == null ? null : proposal.decision;
+    var humanDecision = lockedDecision.decision;
+    var box = el("discrepancyBox");
+    var message;
+    var cls;
+    if (!agentDecision) {
+      message = "Ajan önerisi bu kayıtta kayıtlı değil. İnsan kararı: " + DECISION_LABELS[humanDecision] + ".";
+      cls = "neutral";
+    } else if (agentDecision === humanDecision) {
+      message = "Uyuşmazlık yok: ajan önerisi ve insan kararı aynı (" + DECISION_LABELS[agentDecision] + ").";
+      cls = "match";
+    } else {
+      message = "UYUŞMAZLIK: Ajan önerisi " + DECISION_LABELS[agentDecision] +
+        " · insan kararı " + DECISION_LABELS[humanDecision] + ".";
+      cls = "mismatch";
+    }
+    var notes = [];
+    if (proposal.answerable != null && proposal.answerable !== lockedDecision.answerable) {
+      notes.push("Cevaplanabilirlik farklı: ajan=" + String(proposal.answerable) + ", insan=" + String(lockedDecision.answerable));
+    }
+    var agentPages = Array.isArray(proposal.evidence_pages) ? proposal.evidence_pages.slice().sort(function (a, b) { return a - b; }) : [];
+    var humanPages = (lockedDecision.evidence_pages || []).slice().sort(function (a, b) { return a - b; });
+    if (JSON.stringify(agentPages) !== JSON.stringify(humanPages)) {
+      notes.push("Kanıt sayfaları farklı: ajan=[" + agentPages.join(", ") + "], insan=[" + humanPages.join(", ") + "]");
+    }
+    box.className = "discrepancy " + cls;
+    box.textContent = message + (notes.length ? " " + notes.join(" · ") : "");
+
+    el("postDecisionMeta").textContent =
+      "Tabaka (stratum): " + String(post.stratum == null ? "—" : post.stratum) +
+      " · Ajan önerisi: " + String(agentDecision == null ? "—" : agentDecision) +
+      " · hakem kaydı: " + (post.adjudication == null ? "yok" : "var");
+
+    var readable = {
+      stratum: post.stratum,
+      agent_proposal: proposal,
+      adjudication: post.adjudication,
+      selection: post.selection
+    };
+    el("postDecisionJson").textContent = JSON.stringify(readable, null, 2);
+    panel.classList.add("visible");
+  }
+
+  function documentPages(publicData) {
+    var pages = Array.isArray(publicData.pages) ? publicData.pages.slice() : [];
+    if (pages.length) {
+      return pages.map(function (page) {
+        return { page: Number(page.page), text: String(page.text || "") };
+      }).sort(function (a, b) { return a.page - b.page; });
+    }
+    var count = Number(publicData.page_count || 0);
+    var generated = [];
+    for (var i = 1; i <= count; i += 1) generated.push({ page: i, text: "" });
+    return generated;
+  }
+
+  function pageTotal() {
+    var item = currentItem();
+    if (!item) return 0;
+    var publicData = item.public || {};
+    var pages = documentPages(publicData);
+    var maxPage = pages.length ? pages[pages.length - 1].page : 0;
+    var images = Array.isArray(publicData.page_images) ? publicData.page_images : [];
+    images.forEach(function (image) { maxPage = Math.max(maxPage, Number(image.page || 0)); });
+    return Math.max(maxPage, Number(publicData.page_count || 0));
+  }
+
+  function findPage(pageNumber) {
+    var item = currentItem();
+    if (!item) return null;
+    var pages = documentPages(item.public || {});
+    for (var i = 0; i < pages.length; i += 1) {
+      if (pages[i].page === pageNumber) return pages[i];
+    }
+    return null;
+  }
+
+  function renderPages() {
+    var item = currentItem();
+    if (!item) return;
+    var publicData = item.public || {};
+    var pages = documentPages(publicData);
+    var total = pageTotal();
+    if (total < 1) total = 1;
+    if (currentPage < 1) currentPage = 1;
+    if (currentPage > total) currentPage = total;
+    el("pageCountLabel").textContent = "/ " + total + " sayfa";
+    el("pageJumpInput").max = String(total);
+    el("pageJumpInput").value = String(currentPage);
+
+    var query = pageSearch.toLocaleLowerCase("tr-TR").trim();
+    var filtered = pages.filter(function (page) {
+      if (!query) return true;
+      return page.text.toLocaleLowerCase("tr-TR").indexOf(query) !== -1;
+    });
+    el("pageSearchSummary").textContent = query
+      ? filtered.length + " sayfa eşleşti (" + pages.length + " sayfada arandı)"
+      : (pages.length ? pages.length + " sayfa metni yüklendi" : "Gömülü sayfa metni yok");
+
+    var list = el("pageList");
+    if (!filtered.length) {
+      list.innerHTML = '<div class="status-line" style="padding:10px">Eşleşen sayfa yok.</div>';
+    } else {
+      list.innerHTML = filtered.map(function (page) {
+        var snippet = page.text.replace(/\s+/g, " ").trim().slice(0, 130);
+        if (!snippet) snippet = "(boş sayfa metni)";
+        var active = page.page === currentPage ? " active" : "";
+        var badge = evidencePages.has(page.page) ? '<span class="ev-badge">[kanıt]</span>' : "";
+        return '<button type="button" class="page-item' + active + '" data-page="' + page.page + '" role="option">' +
+          '<span class="page-no">s. ' + page.page + '</span>' + escapeHtml(snippet) + badge + '</button>';
+      }).join("");
+      Array.prototype.forEach.call(list.querySelectorAll(".page-item"), function (node) {
+        node.addEventListener("click", function () {
+          setCurrentPage(Number(node.getAttribute("data-page")));
+        });
+      });
+    }
+
+    var page = findPage(currentPage);
+    el("currentPageLabel").textContent = "Sayfa " + currentPage + " / " + total;
+    if (page && page.text) {
+      el("pageText").innerHTML = helperHighlight(page.text, helperQuestionStems(publicData));
+    } else {
+      el("pageText").textContent = "Bu sayfa için gömülü metin yok. Görsel varsa aşağıda gösterilir; değilse PDF'ye başka bir araçla bakın.";
+    }
+    renderPageImage(publicData, total);
+    updateToggleEvidenceButton();
+    renderHelper(item, publicData);
+    renderPdfFrame(publicData);
+  }
+
+  // Arama yardımcısı: yalnız soru metni + sayfa metinleri. Ajan önerisi/tabaka okunmaz (kör denetim).
+  var HELPER_STOP = new Set(("ve veya ile için icin bir bu şu su o da de mi mı mu mü ne nedir nelerdir neler nasıl " +
+    "hangi hangisi hangileri hangileridir kaç kim kimin kime ne kadar en göre olan olarak ise ki gibi daha çok az her tüm " +
+    "hem ya midir mıdır mudur müdür şekilde durumda durumunda halinde hâlinde tarafından olur edilir yapılır " +
+    "nedir? sayılır belirtilir öngörülür kadar").split(" "));
+  var helperDocCache = {};
+  var helperItemCache = {};
+  var HELPER_WORD = /[0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+/g;
+
+  function helperStem(word) {
+    var w = word.toLocaleLowerCase("tr-TR").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
+    if (/^[0-9]+$/.test(w)) return w;
+    return w.length > 5 ? w.slice(0, 5) : w;
+  }
+
+  function helperQuestionStems(publicData) {
+    var words = String(publicData.question || "").match(HELPER_WORD) || [];
+    var stems = new Set();
+    words.forEach(function (word) {
+      var lower = word.toLocaleLowerCase("tr-TR");
+      if (HELPER_STOP.has(lower)) return;
+      if (lower.length < 3 && !/^[0-9]+$/.test(lower)) return;
+      stems.add(helperStem(word));
+    });
+    return stems;
+  }
+
+  function helperIndex(docId, pages) {
+    if (helperDocCache[docId]) return helperDocCache[docId];
+    var rows = [], df = {}, totalLen = 0;
+    pages.forEach(function (page) {
+      var tf = {}, len = 0;
+      (String(page.text || "").match(HELPER_WORD) || []).forEach(function (word) {
+        var s = helperStem(word);
+        tf[s] = (tf[s] || 0) + 1;
+        len += 1;
+      });
+      Object.keys(tf).forEach(function (s) { df[s] = (df[s] || 0) + 1; });
+      rows.push({ page: page.page, tf: tf, len: len });
+      totalLen += len;
+    });
+    var index = { rows: rows, df: df, avg: rows.length ? Math.max(1, totalLen / rows.length) : 1 };
+    helperDocCache[docId] = index;
+    return index;
+  }
+
+  function helperTop(item, publicData) {
+    if (helperItemCache[item.item_id]) return helperItemCache[item.item_id];
+    var pages = documentPages(publicData);
+    var stems = Array.from(helperQuestionStems(publicData));
+    var index = helperIndex(publicData.document_id || item.item_id, pages);
+    var n = index.rows.length, k1 = 1.2, b = 0.75;
+    var scored = index.rows.map(function (row) {
+      var score = 0, hits = [];
+      stems.forEach(function (s) {
+        var tf = row.tf[s];
+        if (!tf) return;
+        var df = index.df[s] || 0;
+        var idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
+        score += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * row.len / index.avg));
+        hits.push(s);
+      });
+      return { page: row.page, score: score, hits: hits };
+    }).filter(function (r) { return r.score > 0; });
+    scored.sort(function (a, b2) { return b2.score - a.score || a.page - b2.page; });
+    var result = { top: scored.slice(0, 5), stems: stems };
+    helperItemCache[item.item_id] = result;
+    return result;
+  }
+
+  function renderHelper(item, publicData) {
+    var box = el("helperList");
+    if (!box) return;
+    var result = helperTop(item, publicData);
+    if (!result.top.length) {
+      box.innerHTML = '<div class="status-line">Soru sözcükleri sayfa metninde bulunamadı. Taranmış belge olabilir: sayfa görseline veya PDF’ye bakın.</div>';
+      return;
+    }
+    var best = result.top[0].score;
+    var words = {};
+    (String(publicData.question || "").match(HELPER_WORD) || []).forEach(function (w) {
+      var s = helperStem(w);
+      if (!words[s]) words[s] = w.toLocaleLowerCase("tr-TR");
+    });
+    box.innerHTML = result.top.map(function (r) {
+      var active = r.page === currentPage ? " active" : "";
+      var pct = Math.round(100 * r.score / best);
+      return '<button type="button" class="helper-item' + active + '" data-page="' + r.page + '">' +
+        '<b>s. ' + r.page + '</b> · uyum %' + pct + ' · <span class="helper-terms">' +
+        r.hits.length + '/' + result.stems.length + ' soru sözcüğü: ' + escapeHtml(r.hits.map(function (s) { return words[s] || s; }).join(", ")) + '</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".helper-item"), function (node) {
+      node.addEventListener("click", function () { setCurrentPage(Number(node.getAttribute("data-page"))); });
+    });
+  }
+
+  function helperHighlight(text, stems) {
+    var out = "", last = 0, m;
+    HELPER_WORD.lastIndex = 0;
+    while ((m = HELPER_WORD.exec(text)) !== null) {
+      out += escapeHtml(text.slice(last, m.index));
+      out += stems.has(helperStem(m[0])) ? "<mark>" + escapeHtml(m[0]) + "</mark>" : escapeHtml(m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + escapeHtml(text.slice(last));
+  }
+
+  var pdfFrameKey = "";
+  function renderPdfFrame(publicData) {
+    var wrap = el("pdfFrameWrap");
+    if (!wrap) return;
+    var base = (typeof pdfV06 !== "undefined" && pdfV06) ? pdfV06[publicData.document_id] : publicData.pdf_url;
+    if (!base) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    var url = base + "#page=" + currentPage;
+    el("pdfFrameLabel").textContent = "Gerçek PDF sayfası " + currentPage;
+    el("pdfFrameLink").href = url;
+    if (url === pdfFrameKey) return;
+    pdfFrameKey = url;
+    var holder = el("pdfFrameHolder");
+    holder.innerHTML = "";
+    var frame = document.createElement("iframe");
+    frame.src = url + "&view=FitH";
+    frame.title = "PDF sayfa " + currentPage;
+    holder.appendChild(frame);
+  }
+
+  function renderPageImage(publicData, total) {
+    var images = Array.isArray(publicData.page_images) ? publicData.page_images : [];
+    var match = null;
+    for (var i = 0; i < images.length; i += 1) {
+      if (Number(images[i].page) === currentPage) {
+        match = images[i];
+        break;
+      }
+    }
+    var wrap = el("pageImageWrap");
+    var img = el("pageImage");
+    var note = el("pageImageNote");
+    if (match && match.path) {
+      wrap.classList.remove("hidden");
+      img.src = match.path;
+      img.alt = "Sayfa " + currentPage + " görseli";
+      el("imagePath").textContent = "Görsel yolu: " + match.path;
+      note.textContent = "";
+      img.onerror = function () {
+        note.textContent = "Görsel bu tarayıcıda yüklenemedi (yol: " + match.path + ").";
+      };
+    } else {
+      wrap.classList.add("hidden");
+      img.removeAttribute("src");
+      el("imagePath").textContent = "";
+      if (!images.length) {
+        note.textContent = "Bu pakette sayfa görseli yolu yok (metin ve PDF ile inceleyin).";
+      } else if (total > 0) {
+        note.textContent = "Sayfa " + currentPage + " için görsel yolu yok.";
+      } else {
+        note.textContent = "";
+      }
+    }
+  }
+
+  function setCurrentPage(pageNumber) {
+    var total = pageTotal();
+    if (total < 1) total = 1;
+    var target = Math.max(1, Math.min(total, Number(pageNumber) || 1));
+    currentPage = target;
+    renderPages();
+  }
+
+  function toggleEvidenceForCurrentPage() {
+    var item = currentItem();
+    if (!item || itemLocked(item)) return;
+    if (evidencePages.has(currentPage)) {
+      evidencePages.delete(currentPage);
+    } else {
+      evidencePages.add(currentPage);
+    }
+    syncEvidenceInput();
+    draftSnapshot();
+    renderPages();
+  }
+
+  function goNext() {
+    if (!packet) return;
+    if (currentIndex < packet.items.length - 1) {
+      currentIndex += 1;
+      persist();
+      loadCurrentItem();
+    }
+  }
+
+  function goPrev() {
+    if (!packet || currentIndex <= 0) return;
+    currentIndex -= 1;
+    persist();
+    loadCurrentItem();
+  }
+
+  function exportDecisions() {
+    if (!packet) return;
+    var ordered = [];
+    packet.items.forEach(function (item) {
+      var record = decisions[item.item_id];
+      if (record) ordered.push(record);
+    });
+    var pending = packet.items.filter(function (item) { return !decisions[item.item_id]; })
+      .map(function (item) { return item.item_id; });
+    var payload = {
+      schema_version: "docbenchtr-human-review-decisions-v1",
+      status: pending.length === 0 ? "awaiting_verification_recorded_by_human" : "human_review_in_progress",
+      notice: "Real human decisions recorded through the review screen; decided_by is human:Umit.",
+      exported_at: new Date().toISOString(),
+      total_items: packet.items.length,
+      decided_count: ordered.length,
+      pending_item_ids: pending,
+      decisions: ordered
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "human_review_decisions.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function clearLocalState() {
+    var ok = window.confirm("Bu tarayıcıdaki yerel inceleme kayıtları (kararlar ve taslaklar) silinsin mi?");
+    if (!ok) return;
+    decisions = {};
+    drafts = {};
+    currentIndex = 0;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (error) { /* ignore */ }
+    lastSaveText = " · Yerel kayıt temizlendi";
+    el("saveStatus").textContent = lastSaveText;
+    if (packet) loadCurrentItem();
+    updateProgress();
+  }
+
+  function isTypingTarget(target) {
+    if (!target) return false;
+    var tag = String(target.tagName || "").toLowerCase();
+    if (tag === "textarea" || tag === "select" || target.isContentEditable === true) return true;
+    if (tag === "input") {
+      var type = String(target.type || "text").toLowerCase();
+      return ["radio", "checkbox", "button", "submit", "range", "file"].indexOf(type) === -1;
+    }
+    return false;
+  }
+
+  function wireEvents() {
+    el("packetFile").addEventListener("change", function (event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || ""));
+          loadPacket(parsed);
+        } catch (error) {
+          el("loadError").textContent = "JSON okunamadı: " + String(error && error.message ? error.message : error);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    [["btnAccept", "accept"], ["btnReject", "reject"], ["btnEdit", "edit"]].forEach(function (pair) {
+      el(pair[0]).addEventListener("click", function () { setDecision(pair[1]); });
+    });
+    el("answerableYes").addEventListener("change", draftSnapshot);
+    el("answerableNo").addEventListener("change", draftSnapshot);
+    el("sufficiencySelect").addEventListener("change", draftSnapshot);
+    el("noteInput").addEventListener("input", draftSnapshot);
+    el("evidenceInput").addEventListener("change", function () {
+      try {
+        evidencePages = new Set(parsePageList(el("evidenceInput").value));
+        el("validationMessage").textContent = "";
+      } catch (error) {
+        el("validationMessage").textContent = error.message;
+        return;
+      }
+      syncEvidenceInput();
+      draftSnapshot();
+      renderPages();
+    });
+    el("saveBtn").addEventListener("click", saveAndLock);
+    el("prevBtn").addEventListener("click", goPrev);
+    el("nextBtn").addEventListener("click", goNext);
+    el("exportBtn").addEventListener("click", exportDecisions);
+    el("clearBtn").addEventListener("click", clearLocalState);
+    el("toggleEvidencePageBtn").addEventListener("click", toggleEvidenceForCurrentPage);
+    el("pagePrevBtn").addEventListener("click", function () { setCurrentPage(currentPage - 1); });
+    el("pageNextBtn").addEventListener("click", function () { setCurrentPage(currentPage + 1); });
+    el("pageJumpInput").addEventListener("change", function () { setCurrentPage(el("pageJumpInput").value); });
+    el("pageSearchInput").addEventListener("input", function () {
+      pageSearch = el("pageSearchInput").value;
+      renderPages();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!packet || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      var key = String(event.key || "").toLowerCase();
+      if (key === "a" || key === "r" || key === "e") {
+        if (!itemLocked(currentItem())) {
+          event.preventDefault();
+          setDecision(key === "a" ? "accept" : (key === "r" ? "reject" : "edit"));
+        }
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setCurrentPage(currentPage - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setCurrentPage(currentPage + 1);
+      }
+    });
+  }
+
+  function init() {
+    restoreLocal();
+    wireEvents();
+    if (window.REVIEW_PACKET) {
+      loadPacket(window.REVIEW_PACKET);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
