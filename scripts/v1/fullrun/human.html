@@ -1,0 +1,17 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocBenchTR · Kör cevap denetimi</title>
+<style>body{font:17px/1.5 system-ui;background:#f5f6fa;color:#12253b;max-width:800px;margin:2rem auto;padding:0 16px}article{padding:1rem 1.5rem;background:white;border-radius:16px;margin:1rem 0}button{cursor:pointer;border:1px solid #ccc;background:white;border-radius:8px;padding:.7rem 1rem;margin:3px;font-size:16px}button[aria-pressed=true],#download{background:#135959;color:white}button:disabled{opacity:.4}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}footer{position:sticky;bottom:0;background:#f5f6fa;padding:10px}</style>
+<h1>Kör cevap denetimi</h1><p id="progress"></p><article><h2 id="question"></h2><b>Referans</b><p id="ref"></p><pre id="claims"></pre><b>Anonim yanıt</b><pre id="response"></pre><details><summary>Sunulan kanıtı incele</summary><pre id="evidence"></pre></details></article>
+<footer><p>Yanıtın doğruluğunu zorunlu iddialara göre değerlendir. Cevapsız soruda doğru ret tam puan alır.</p><div id="buttons"></div><button id="back">Geri</button><button id="next">İleri</button><button id="download">100 kararı indir</button></footer>
+<script>
+const data=/*CARDS*/, el=id=>document.getElementById(id), ratings=JSON.parse(localStorage.getItem(data.key)||'{}');
+let i=Math.max(0,data.cards.findIndex(x=>ratings[x.id]===undefined));
+function show(){
+ let x=data.cards[i];el('progress').textContent='Soru '+(Math.floor(i/2)+1)+' / 50 · Yanıt '+(i%2?'B':'A')+' · '+Object.keys(ratings).length+' / 100 kaydedildi';
+ el('question').textContent=x.q;el('ref').textContent=x.reference||'Cevapsız';el('claims').textContent=x.claims.map(c=>c.text).join('\n');el('response').textContent=x.answer;el('evidence').textContent=Object.entries(x.evidence).map(([n,t])=>'Sayfa '+n+'\n'+t).join('\n\n');
+ el('buttons').replaceChildren();['0 Yanlış','1 Kısmi','2 Tam'].forEach((s,n)=>{let b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',ratings[x.id]===n);b.onclick=()=>{ratings[x.id]=n;localStorage.setItem(data.key,JSON.stringify(ratings));show()};el('buttons').append(b)});
+ el('back').disabled=i===0;el('next').disabled=i===99;el('download').disabled=Object.keys(ratings).length!==100;
+}
+el('back').onclick=()=>{i--;show()};el('next').onclick=()=>{i++;show()};
+el('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({key:data.key,ratings})],{type:'application/json'}));a.download='UMIT-100.json';a.click()};show();
+</script></html>
