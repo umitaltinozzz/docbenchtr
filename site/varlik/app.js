@@ -7,6 +7,7 @@ const te=()=>{const b=$('#tema');b.ariaLabel=b.title=document.documentElement.da
 const mn=a=>{$('.menu').classList.toggle('acik',a);$('#ac').ariaExpanded=a;$('.tepe').classList.toggle('mac',a)};$('#ac').onclick=()=>mn(!$('.menu').classList.contains('acik'));document.addEventListener('click',e=>{if(!e.target.closest('.tepe'))mn(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape')mn(false)});
 /* ipucu */
 const ip=$('#ipucu');function bagla(el,h){const ac=e=>{ip.innerHTML=h;ip.style.opacity=1;const r=el.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top;ip.style.left=Math.max(8,Math.min(innerWidth-ip.offsetWidth-8,x+14))+'px';ip.style.top=Math.max(8,y-ip.offsetHeight-14)+'px'};el.onpointermove=el.onfocus=ac;el.onpointerleave=el.onblur=()=>ip.style.opacity=0}
+$$('.raf i').forEach(e=>bagla(e,`<b>${e.dataset.b}</b>${e.dataset.n} sayfa`));
 /* akış */
 let sayac=0;function ciz(N,E,o={}){if(!o.dik&&innerWidth<=820)return cizDar(N,E);const g=136,y=98,dx=o.dx||158,x0=o.x0||72,dy=o.dy||142,sat=N.map(n=>n[2]),y0=52-(o.dik?0:Math.min(...sat)*dy),W=o.w||Math.max(840,x0*2+Math.max(...N.map(n=>n[1]))*dx),D={},ok='ok'+sayac++;N.forEach(n=>D[n[0]]={x:x0+n[1]*dx,y:y0+n[2]*dy});
 const T=Math.max(5,N.length*.9),yh=Math.max(...Object.values(D).map(k=>k.y))+y/2+(E.some(e=>e.includes('~'))?52:4);let s='';
