@@ -25,7 +25,7 @@ def _fmt_p(value: float) -> str:
 
 
 def update_readme() -> None:
-    readme_path = ROOT / "README.md"
+    readme_path = ROOT / "docs" / "pilot.md"
     summary = json.loads((RESULTS_DIR / "summary.json").read_text(encoding="utf-8"))
     sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
     paired = json.loads((RESULTS_DIR / "paired_vs_hybrid.json").read_text(encoding="utf-8"))
@@ -268,7 +268,7 @@ Reported means count every failed query as zero. Infrastructure rows marked not-
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {chr(10).join(method_rows)}
 
-![Recall@5 by method and question type](results/recall_at_5_by_question_type.png)
+![Recall@5 by method and question type](../results/recall_at_5_by_question_type.png)
 
 ### Metrics by question type
 
@@ -278,7 +278,7 @@ Reported means count every failed query as zero. Infrastructure rows marked not-
 
 ### PageIndex and LLM rerank vs Hybrid: paired question-level comparison
 
-Each row uses the same questions for the evaluated method and Hybrid. Intervals are percentile 95% paired-bootstrap CIs (10,000 resamples; fixed seed); p values are exact two-sided sign tests. Win/loss/tie counts are shown for each metric. Original `source_pages` are the primary labels; expanded-gold results treat documented equivalent pages as alternatives within the same provision, so the number of targets per question stays fixed. Full results and validator-pass subsets are in [`results/paired_vs_hybrid.json`](results/paired_vs_hybrid.json).
+Each row uses the same questions for the evaluated method and Hybrid. Intervals are percentile 95% paired-bootstrap CIs (10,000 resamples; fixed seed); p values are exact two-sided sign tests. Win/loss/tie counts are shown for each metric. Original `source_pages` are the primary labels; expanded-gold results treat documented equivalent pages as alternatives within the same provision, so the number of targets per question stays fixed. Full results and validator-pass subsets are in [`results/paired_vs_hybrid.json`](../results/paired_vs_hybrid.json).
 
 | Run | Method / PageIndex variant | Recall@5 Δ [95% CI] | W/L/T | p | MRR Δ [95% CI] | W/L/T | p | Expanded-gold Recall@5 Δ [95% CI] |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
