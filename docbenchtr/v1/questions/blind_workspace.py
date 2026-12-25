@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parents[3]
-GUIDE_PATH = ROOT / "docs" / "plan" / "KOR-ANOTATOR-GOREVI.md"
+GUIDE_PATH = ROOT / "docs" / "annotation" / "KOR-ANOTATOR-GOREVI.md"
 WORKSPACE_SCHEMA_VERSION = "blind-workspace-v1"
 
 OUTPUT_SCHEMA_TEXT = """{"question_id":"...","decision":"accept|edit|reject","question_type":"unanswerable|table_visual|cross_section|distractor|paraphrase|direct_fact","answerable":true,"difficulty":1,"evidence_groups":[{"id":"A","alternatives":[[sayı]]}],"required_claims":[{"group_id":"A","text":"..."}],"reference_answer":"... veya null","evidence_spans":[{"group_id":"A","alternative_index":0,"page":sayı,"quote":"birebir alıntı","visual_region":null}],"reject_code":null,"rationale":"...","search_trace":["..."],"metadata":{"has_proper_name":false,"has_date":false,"has_article_number":false,"paraphrase_level":0,"requires_multi_step":false,"reasoning_steps":1},"locked":false}"""
