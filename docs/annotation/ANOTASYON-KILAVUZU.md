@@ -1,10 +1,21 @@
 # DocBenchTR v1 — Anotasyon kılavuzu
 
-19 Aralık 2026 itibarıyla yeni adaylar için v0.6 kuralları geçerlidir. Tür önceliği ve kanıt kararlarında bu sürümü kullan. v0.5, v0.4 ve v0.3 önceki turların kayıtlarıdır. Hakem raporu koordinatör içindir. Bağımsız örneklemdeki eşik sapması karar kaydında korunur.
+Kural sürümü 0.6. Veri seti 22 Aralık 2026'da bu kurallarla donduruldu.
 
-Sürüm 0.2 · 17 Aralık 2026 · Planlama belgesi
+Bu kılavuz soruların ve kanıt sayfalarının nasıl etiketlendiğini anlatır. 0.6 kuralları [`KALIBRASYON-06.md`](KALIBRASYON-06.md) dosyasındadır. İki metin çelişirse o dosya geçerlidir. Etiketleyen modellere verilen kısa görev metni [`KOR-ANOTATOR-GOREVI.md`](KOR-ANOTATOR-GOREVI.md) dosyasındadır.
 
-Bu kılavuz denetim raporundaki K1, K7–K12, Ö1–Ö11 ve Ö16–Ö18 kararlarını uygular. Sayılar çalışma hedefidir. İnsan denetimi, etiketleme ve ölçümler tamamlanınca gerçekleşen değerler ayrıca kaydedilecektir.
+**Sonuçta ne oldu?**
+
+| Konu | Gerçekleşen |
+|---|---|
+| Kabul edilen soru | 750 (75 dev, 675 test), her alanda 150 |
+| Bağımsız etiketleme | İki model, 750'şer soru |
+| Tür uyumu | İlk geçerli 646 çiftte Cohen κ 0,688. 0,70 hedefinin biraz altında kaldı. |
+| İnsan denetimi | 100 kayıt: 62 kabul, 28 düzeltme, 10 ret |
+| Reddedilenler | 10 kaydın hepsi cevapsız soruydu. Kontrol edilip cevapsız olarak tutuldu. |
+| Bilinen eksik | Düzeltilen soru metinleri ikinci kez iki modele etiketletilmedi. |
+
+Aşağıdaki kurallar etiketleme sırasında kullanılan talimatlardır. İçindeki hedefler plandır, gerçekleşen değerler yukarıdaki tablodadır.
 
 ## 1. Kayıt ve kanıt birimi
 
@@ -21,7 +32,7 @@ Bir soru, sürümü sabitlenmiş **tek bir Türkçe PDF** içindeki bilgiyi sora
 | `negative_evidence_pages`, `unanswerable_reason` | Yakın fakat yetersiz sayfalar ve eksik bilginin gerekçesi |
 | `annotations`, `adjudication`, `human_audit` | Bağımsız ilk kararlar, uyuşmazlık çözümü, varsa gerçek insan kararı. Yapılmamış insan denetimi null kalır. |
 | `origin`, `generator_model`, `split` | Kaynak, üretici modeli ve revizyonu, son aşamada dev/test. Kullanılan istem, tohum ve kılavuz sürümü de izlenir. |
-| `metadata`, `evaluation_group` | Sürümlü hipotez metadata alanları: `has_proper_name`, `has_date`, `has_article_number`, `paraphrase_level` (0/1/2), `requires_multi_step`, `reasoning_steps` ve belge özellikleriyle birleşen uzunluk/başlık kalitesi/yapısal karmaşıklık. Doğrudan madde numarası içeren soru `control_direct_location` ayrı kontrol grubundadır; ana set kuralı değişmez. Anotatörler bu alanları üretici önerisinden bağımsız `metadata_labels` olarak doldurur (bkz. `docs/plan/HIPOTEZ-DOGRULAMA-PLANI.md`). |
+| `metadata`, `evaluation_group` | Sürümlü hipotez metadata alanları: `has_proper_name`, `has_date`, `has_article_number`, `paraphrase_level` (0/1/2), `requires_multi_step`, `reasoning_steps` ve belge özellikleriyle birleşen uzunluk/başlık kalitesi/yapısal karmaşıklık. Doğrudan madde numarası içeren soru `control_direct_location` ayrı kontrol grubundadır; ana set kuralı değişmez. Anotatörler bu alanları üretici önerisinden bağımsız `metadata_labels` olarak doldurur (bkz. `docbenchtr/v1/hypotheses/`). |
 
 ### 1.1. Birlikte gereken ve eşdeğer sayfalar
 
@@ -76,7 +87,7 @@ Tek hüküm iki sayfaya taşmışsa tek zorunlu grup içinde tut. Tek başına s
 
 ## 3. Kör inceleme ve uyuşmazlık çözümü
 
-1. **Ajanları ayır.** Üretici A, anotatör B ve anotatör C farklı model ailelerinden seçilir. Üçü de omurga Qwen ailesinin dışında kalır. Bağımsız oturumlarda çalışırlar. Model ve istem sürümlerini kaydet. Ücretli işlem ve haricî yükleme öncesinde Ümit'in onayını al.
+1. **Ajanları ayır.** Üretici A, anotatör B ve anotatör C farklı model ailelerinden seçilir. Üçü de omurga Qwen ailesinin dışında kalır. Bağımsız oturumlarda çalışırlar. Model ve istem sürümlerini kaydet. Ücretli işlem ve haricî yükleme öncesinde proje sahibinin onayını al.
 2. **İlk turu kör yürüt.** B ve C'ye yalnız soru ve hedef PDF'nin tamamında arama, sayfa metni ile görüntüye erişim ver. Üreticinin alıntısını, sayfa, tür, gerekçe ve cevap önerisini, diğer anotatörün kararını ve sistem sonuçlarını gizle.
 3. **Kanıtı bağımsız bul.** İçindekiler ve bölüm adlarını, eş anlamlı ifadeleri, sözcüksel ve yoğun arama sonuçlarını, ekleri ve yakın sayfaları incele. Tanım, tablo, şekil ve dipnotları görüntüden kontrol et. Alternatifleri ve yetersiz yakın kanıtları ayır.
 4. **Kararı kilitle.** Her ajan karar, gerekçe, tür, cevaplanabilirlik, zorluk, grup ve iddia kaydı, arama izi, varsa ret kodu, önerilen düzeltme ve bağımsız metadata etiketlerini (`has_proper_name`, `has_date`, `has_article_number`, `paraphrase_level`, `requires_multi_step`, `reasoning_steps`) yazar. İki ilk kayıt da kilitlenmeden üretici önerisini gösterme. Hakem öncesi uyumu bu ilk kayıtlardan ölç.
@@ -99,7 +110,7 @@ Tek hüküm iki sayfaya taşmışsa tek zorunlu grup içinde tut. Tek başına s
 
 ## 5. Üretim ve filtreler
 
-- Türkçe, tek başına anlaşılır sorular yaz. Gerekirse kurum, ürün, dönem ve birimi belirt. Evet/hayır sorusu yazma. Ana sette doğru yeri doğrudan veren sayfa, madde, şekil veya tablo numarası kullanma; bu kural ana sette otomatik rettir. Ayrı kontrollü bir alt grup açıkça `control_direct_location` etiketiyle istenirse istisna yalnız o grupta geçerlidir (S4). Tarih, model ve birim gibi gerekli ayrımları koru. Sağlık ve finans sorularında belge sürümündeki bilgiye bağlı kal.
+- Türkçe, tek başına anlaşılır sorular yaz. Gerekirse kurum, ürün, dönem ve birimi belirt. Evet/hayır sorusu yazma. Ana sette doğru yeri doğrudan veren sayfa, madde, şekil veya tablo numarası kullanma; bu kural ana sette otomatik rettir. Ayrı kontrollü bir alt grup açıkça `control_direct_location` etiketiyle istenirse istisna yalnız o grupta geçerlidir. Tarih, model ve birim gibi gerekli ayrımları koru. Sağlık ve finans sorularında belge sürümündeki bilgiye bağlı kal.
 - Kaynağa yakın sorular ve kullanıcı ihtiyacından başlayan sorular üret. Üretim biçimini sakla. Sistemin test başarısını kabul veya ret ölçütü yapma.
 - İlk 150 yeni taslakta filtreleri kalibre et. Türkçe küçük harf eşlemesini, Unicode normalizasyonunu, noktalama, durak sözcükleri ve kökleme sürümünü sabitle. Soru içerik sözcüklerinin kanıt metninde bulunan payını hem ham hem köklenmiş hesapla. İçerik sözcüğü veya karşılaştırılabilir metin yoksa oranı tanımsız bırak.
 - %70 üzeri örtüşme ile normalleştirilmiş soru vektörleri arasında 0,92 üzeri kosinüs benzerliğini kalibrasyon sırasında inceleme bayrağı yap. Kullanılan gömme modelini ve sürümünü kaydet. Yanlış kabul ve ret örneklerini incele, son kuralları sürümle. Kaynak alıntısı kontrolünü cevapsızlarda uygulama. Görsel ve OCR uyuşmazlıklarında sayfaya dön.
@@ -115,7 +126,7 @@ Tek hüküm iki sayfaya taşmışsa tek zorunlu grup içinde tut. Tek başına s
 - Her iki ajanın cevaplanabilir bulduğu geçerli kayıtlarda alternatiflerde geçen tüm sayfaların birleşimi için tam eşleşme ve Jaccard hesapla. İki boş kümeyi ortalamaya katma. Ayrıca grup ve alternatiflerin iç sırasını ve yerel kimlikleri yok sayarak kanıt yapısının tam eşleşme oranını ver. Aynı düz sayfa listesi farklı kanıt yapıları taşıyabilir.
 - κ < 0,70 ise uyuşmazlıkları incele, kılavuz sürümünü artır ve 30 yeni taslakla yeniden ölç. Sabit sınıftan dolayı hesaplanamayan κ değerini açıkça bildir. Kural değişikliğinden etkilenen kayıtları yeniden incele. Kalibrasyon taslakları son kurallardan geçerse yalnız bir kez sayılır.
 
-### 6.2. Ümit'in zorunlu denetimi
+### 6.2. İnsan denetimi
 
 Veri dondurulmadan önce kabul ve ret kayıtlarını kapsayan 100 farklı taslak seç. Her alanda aşağıdaki sırayla çakışmayan tabakalar oluştur. Önceki tabakaya atanmış bir kaydı o tabakadan seçilmese bile sonraki havuza aktarma. Her tabakada sabit tohumla yerine koymadan örnekle.
 
@@ -130,27 +141,29 @@ Veri dondurulmadan önce kabul ve ret kayıtlarını kapsayan 100 farklı taslak
 
 Tabaka yetersizse o tabakayı tam say, eksik adedi aynı alandaki kalan kapasiteye dağıt. Tabaka nüfusu, gerçekleşen örnek sayısı, ikame, tohum, seçilme olasılığı ve ağırlığı kaydet. Genel hata oranını tabaka nüfuslarıyla ağırlıklandır. İnsan kararından önceki ajan etiketlerini koru.
 
-Ümit'e önce soruyu ve bağımsız arama yapılabilen PDF'yi göster. Ajan önerisini ve tabakayı gizle. Ümit cevaplanabilirliği, kanıt sayfalarını, yeterliliği ve kabul/düzeltme/ret kararını kaydetsin. Kısayollar A/R/E olabilir. En geç 60 dakikada ara ver. Kararı kilitledikten sonra uyuşmazlığı göster. Sistematik hatada ilgili partiyi yeniden incele. Düzeltmeden önceki hata oranını ayrıca raporla. **İnsan kararları tamamlanmadan veri setini dondurma.**
+Denetçiye önce soruyu ve bağımsız arama yapılabilen PDF'yi göster. Ajan önerisini ve tabakayı gizle. Denetçi cevaplanabilirliği, kanıt sayfalarını, yeterliliği ve kabul/düzeltme/ret kararını kaydetsin. Kısayollar A/R/E olabilir. En geç 60 dakikada ara ver. Kararı kilitledikten sonra uyuşmazlığı göster. Sistematik hatada ilgili partiyi yeniden incele. Düzeltmeden önceki hata oranını ayrıca raporla. **İnsan kararları tamamlanmadan veri setini dondurma.**
 
 Kararlılık için seçilecek 100 test sorusu ayrı bir örneklemdir. Cevap hakemi için önerilen 50 soru × 2 anonim cevap incelemesi de ayrı bir çalışmadır. İkisini de bu denetime sayma. Veri kartında yalnız gerçekten yapılan incelemeleri ve kapsamlarını açıkla.
 
-## 7. Örnekleme, bölme ve devir
+## 7. Örnekleme ve bölme
 
-Hedef 20 PDF, yaklaşık 2.500–4.000 fiziksel sayfa ve **750 yeni kabul**. Mevcut 3 PDF'ye 17 yeni PDF eklenmesi planlanır. Hukukta 2, eğitimde 1 mevcut PDF vardır. Her alanda dört belge ve 150 soru hedeflenir. En az iki gerçek tarama ve birden fazla alanda tablo içeren belgeler seç.
+Veri seti 20 PDF, 3.866 fiziksel sayfa ve **750 sorudan** oluşur. Her alanda dört belge ve 150 soru vardır.
 
 1. Alan kotasını belgelerin sayfa sayılarının karekökleri oranında dağıt. Tam sayıya indir ve kalan kontenjanları kesir kısmı en büyük belgelere ver. Konum dilimlerinden sabit tohumla bölüm, tablo ve şekil seç. Her belgeye tüm soru türlerini zorla ekleme.
 2. %30–40 ret varsayımında yaklaşık 1.072–1.250 taslak planla. İlk 150 kayıttan gerçekleşen kabul oranını hesapla. Eksik alan ve türleri yeni taslaklarla tamamla. Pilotun 36 sorusu yalnız regresyon içindir.
 3. İnsan denetiminden sonra aynı madde, paragraf, tablo satırı, şekil, eşdeğer hüküm, belge sürümü veya yakın kopyayla bağlı kayıtları kümelendir. Dolaylı bağlantıları da izle. Cevapsızları ortak boş kanıttan dolayı birleştirme. Soru anlamı ve yanıltıcı kaynak bağlarını incele.
 4. Aynı kümeyi tek bölmede tut. Alan, belge ve türe göre sabit tohumla yaklaşık %10 dev ve %90 test ayır. Alan başına yaklaşık 15 dev ve 135 test hedefle. Kümeler bölünmez, kotalardan sapma gerekçesi raporlanır.
 
+Donmuş veri setindeki dağılım:
+
 | Ana tür | Toplam | Dev | Test |
 |---|---:|---:|---:|
-| direct_fact | 188 | 19 | 169 |
-| paraphrase | 187 | 19 | 168 |
-| cross_section | 150 | 15 | 135 |
-| distractor | 150 | 15 | 135 |
+| direct_fact | 308 | 31 | 277 |
+| paraphrase | 99 | 10 | 89 |
+| cross_section | 122 | 12 | 110 |
+| distractor | 140 | 14 | 126 |
 | unanswerable | 37 | 4 | 33 |
-| table_visual | 38 | 3 | 35 |
+| table_visual | 44 | 4 | 40 |
 | **Toplam** | **750** | **75** | **675** |
 
-Hedef test grubunda 642 cevaplanabilir, 33 cevapsız soru vardır. Son sürümde geçersiz sayfa, çözümsüz anlaşmazlık, pilotla ortak kanıt ve dev/test küme kesişimi kontrollerini kaydet. Kaynak, soru, bölme ve kılavuz sürümlerini sabitle. Erişim sistemlerine yalnız `query` ve `document_id` ver. Tür, zorluk, cevap, anotasyon ve doğru sayfa değerlendirme katmanında kalır.
+Test grubunda 642 cevaplanabilir, 33 cevapsız soru vardır. Son sürümde geçersiz sayfa, çözümsüz anlaşmazlık, pilotla ortak kanıt ve dev/test küme kesişimi kontrollerini kaydet. Kaynak, soru, bölme ve kılavuz sürümlerini sabitle. Erişim sistemlerine yalnız `query` ve `document_id` ver. Tür, zorluk, cevap, anotasyon ve doğru sayfa değerlendirme katmanında kalır.

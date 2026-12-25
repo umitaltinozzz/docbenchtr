@@ -1,4 +1,4 @@
-# DocBenchTR v1 — Sürümlü veri ve çıktı şemaları (taslak)
+# DocBenchTR v1 — Veri ve çıktı şemaları
 
 Bu belge `docbenchtr/v1/` içindeki uygulanan sözleşmeleri özetler. Ayrıntılı doğrulama kodda ve testlerdedir; bu dosya tek başına kabul kanıtı değildir.
 
@@ -22,7 +22,7 @@ Her fiziksel sayfa (boş ve taranmış dahil) tek kayıttır: `document_id`, `pa
 - Karar: `answerable`, `question_type` (altı tür), `difficulty` (1–3), `difficulty_reason`, `tags`.
 - Kanıt: `evidence_groups` (`{"id":"A","alternatives":[[10],[80]]}`), `required_claims` (grup kimliğine bağlı iddialar), `reference_answer`, `evidence_spans` (her alternatifin her sayfası için sayfa + quote veya görsel bölge), `negative_evidence_pages`, `unanswerable_reason`.
 - Denetim: `annotations` (B ve C yalnız kilitli ilk kararlar), `adjudication`, `human_audit` (gerçek insan kararı yazılmadıkça `null`).
-- Hipotez metadata’sı (`metadata`, `question-metadata-v1`): `has_proper_name`, `proper_name_terms`, `has_date`, `date_terms`, `has_article_number`, `article_number_terms`, `paraphrase_level` (0|1|2|null), `requires_multi_step`, `reasoning_steps`, `evaluation_group` (`main`, `control_direct_location`, `main_rejected_direct_location`). Anotatör bağımsız etiketleri `metadata_labels` altında kilitli kayda girer. Belge özellikleri (`data/v1/document_features.json`, `document-features-v1`): `pdf_page_count`, `length_bucket`, `heading_coverage`, `heading_density_per_page`, `hierarchy_depth`, `heading_quality_score/class`, `table_like_ratio`, `formula_like_ratio`, `scan_like_ratio`, `structural_complexity_score/class`. Eşikler ve H1–H7 analizi `docs/plan/HIPOTEZ-DOGRULAMA-PLANI.md` ve `docbenchtr/v1/hypotheses/` altındadır.
+- Hipotez metadata’sı (`metadata`, `question-metadata-v1`): `has_proper_name`, `proper_name_terms`, `has_date`, `date_terms`, `has_article_number`, `article_number_terms`, `paraphrase_level` (0|1|2|null), `requires_multi_step`, `reasoning_steps`, `evaluation_group` (`main`, `control_direct_location`, `main_rejected_direct_location`). Anotatör bağımsız etiketleri `metadata_labels` altında kilitli kayda girer. Belge özellikleri (`data/v1/document_features.json`, `document-features-v1`): `pdf_page_count`, `length_bucket`, `heading_coverage`, `heading_density_per_page`, `hierarchy_depth`, `heading_quality_score/class`, `table_like_ratio`, `formula_like_ratio`, `scan_like_ratio`, `structural_complexity_score/class`. Eşikler ve H1–H7 analizi `docbenchtr/v1/hypotheses/` altındadır.
 
 Cevapsız soru: `answerable=false`, `reference_answer=null`, `evidence_groups=[]`, `required_claims=[]`, `evidence_spans=[]`, gerekçe ve yakın yanıltıcı sayfalar.
 
