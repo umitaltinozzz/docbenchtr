@@ -357,7 +357,7 @@ The proposed full study will expand to approximately one thousand human-reviewed
 
 ## External review
 
-The [17 October 2026 review by Barış Şavk](../docs/reviews/2026-10-17_review_baris_savk.md) is included unchanged.
+The pilot was reviewed externally in October 2026.
 
 **Addressed across revisions and Run 3:**
 - Softened the initial headline and added paired bootstrap 95% confidence intervals and exact two-sided sign tests across all runs ([`results/paired_vs_hybrid.json`](../results/paired_vs_hybrid.json)).
